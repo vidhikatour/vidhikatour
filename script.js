@@ -4,7 +4,9 @@
    Airport Drop ₹35 · Airport Pickup ₹45 · Night +₹2/km
    ========================================================= */
 
-let currentLang = "en";
+let currentLang = (function () {
+  try { return localStorage.getItem("vidhika_lang") === "gu" ? "gu" : "en"; } catch { return "en"; }
+})();
 let activeInsuranceFilter = "all";
 let appliedPromo = null;
 let selectedRateVehicleId = "";
@@ -281,6 +283,7 @@ function setSelectedVehicle(vehicleId, opts = {}) {
   renderRoutesTable({ animate: Boolean(opts.animate || changed) });
   renderPackages({ animate: Boolean(opts.animate || changed) });
   updateFare();
+  window.VidhikaI18n?.apply(currentLang);
 
   if (opts.toast) {
     const r = getVehicleRates(target, getData().settings);
@@ -900,7 +903,12 @@ function updateFare() {
   const total = Math.max(0, base - discount);
   estEl.textContent = `₹${total.toLocaleString("en-IN")}`;
   estEl.setAttribute("data-amount", String(total));
-  if (bdEl) bdEl.textContent = note;
+  if (bdEl) bdEl.textContent = window.VidhikaI18n ? window.VidhikaI18n.tr(note, currentLang) : note;
+  if (tripSel && window.VidhikaI18n && currentLang === "gu") {
+    Array.from(tripSel.options).forEach((o) => {
+      o.textContent = window.VidhikaI18n.tr(o.textContent, "gu");
+    });
+  }
 }
 
 function switchWidgetTab(tab) {
@@ -953,6 +961,8 @@ function renderAll() {
   renderInsurance();
   renderTestimonials();
   renderFaqs();
+  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === currentLang));
+  window.VidhikaI18n?.apply(currentLang);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -971,14 +981,16 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentLang = btn.getAttribute("data-lang") === "gu" ? "gu" : "en";
+      try { localStorage.setItem("vidhika_lang", currentLang); } catch {}
       document.documentElement.lang = currentLang;
       const dict = STATIC_I18N[currentLang];
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.getAttribute("data-i18n");
         if (dict[k]) el.textContent = dict[k];
       });
-      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === currentLang));
-      applySettings();
+      renderAll();
+      // Ensure Hero/Services/Dock match exact language cleanly
+      window.VidhikaI18n?.apply(currentLang);
     });
   });
 
@@ -996,6 +1008,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
       renderInsurance();
+      window.VidhikaI18n?.apply(currentLang);
     });
   });
 
@@ -1009,6 +1022,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     toggleTripModeFields();
     updateFare();
+    window.VidhikaI18n?.apply(currentLang);
   });
   document.getElementById("cabType")?.addEventListener("change", (e) => {
     setSelectedVehicle(e.target.value, { animate: true });
