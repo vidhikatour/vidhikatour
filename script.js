@@ -1220,6 +1220,9 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("storage", (e) => {
     if (e.key === window.VidhikaStore.STORAGE_KEY) renderAll();
   });
+  window.addEventListener("vidhika:cloud-sync", () => {
+    renderAll();
+  });
 
   // Global tactile click ripple on buttons, tabs, rate tiles & mobile nav
   document.addEventListener("pointerdown", (e) => {

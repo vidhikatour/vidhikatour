@@ -15,17 +15,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="admin.css" />
 </head>
-<body>
-  <!-- Demo PIN Gate -->
+<body data-admin-app="true">
+  <!-- Secure Firebase Email/Password Login Gate (NO Demo PIN) -->
   <div class="pin-overlay" id="pinOverlay">
-    <form class="pin-card" id="pinForm">
+    <form class="pin-card" id="adminAuthForm">
       <img id="pinLogoImg" src="assets/logo.png" alt="VIDHIKA Logo" class="pin-logo" />
       <h1>VIDHIKA Admin Console</h1>
-      <p>Manage bookings, cars, driver dispatch, photos, policy renewals &amp; website content.</p>
-      <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" required />
+      <p>Sign in with your authorized Admin email &amp; password to manage live bookings, cars, rates &amp; policies.</p>
+      <div class="auth-fields">
+        <input type="email" id="adminEmailInput" class="auth-input" placeholder="Admin email" autocomplete="username" required />
+        <input type="password" id="adminPassInput" class="auth-input" placeholder="Password" autocomplete="current-password" required />
+      </div>
       <div class="pin-error" id="pinError"></div>
-      <button type="submit" class="btn btn-gold btn-block">Unlock Console</button>
-      <div class="pin-hint">Demo Preview PIN: <strong>1234</strong> · Local storage preview mode.</div>
+      <button type="submit" id="adminLoginBtn" class="btn btn-gold btn-block">Sign In to Console</button>
+      <button type="button" id="adminForgotBtn" class="auth-link-btn">Forgot password?</button>
+      <div class="pin-hint">🔒 Protected by <strong>Firebase Auth</strong> &amp; <strong>Firestore Security Rules</strong> (no public sign-up).</div>
     </form>
   </div>
 
@@ -57,8 +61,9 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div id="adminUserEmail" style="font-size:0.72rem;color:#9aa3b2;text-align:center;word-break:break-all;"></div>
         <a href="index.html" class="btn btn-outline btn-sm btn-block" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;">← Live Website</a>
-        <button type="button" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.06);color:#cbd2df;" id="lockAdminBtn">Lock Panel</button>
+        <button type="button" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.06);color:#cbd2df;" id="lockAdminBtn">Sign Out</button>
       </div>
     </aside>
 
@@ -70,6 +75,7 @@
           <span id="pageSubtitle">Dzire: ₹20/₹18/₹35/₹45 · Ertiga: ₹22/₹20/₹37/₹47 · Pragnesh Sodhaparmar · +91 7990776976</span>
         </div>
         <div class="topbar-actions">
+          <span id="cloudSyncBadge" class="sync-badge sync-saving">● Connecting...</span>
           <button type="button" class="btn btn-outline btn-sm" id="themeToggleBtn">🌙 Dark Mode</button>
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvTopBtn">Export CSV</button>
           <a href="index.html" class="btn btn-gold btn-sm">Website ↗</a>
@@ -533,7 +539,7 @@
               <div class="field"><label>Hero Description (EN)</label><textarea id="stDescEn" class="textarea" rows="2"></textarea></div>
               <div class="field"><label>Hero Description (ગુજ)</label><textarea id="stDescGu" class="textarea" rows="2"></textarea></div>
               <div class="field"><label>Footer Copyright</label><input id="stFooter" class="input" /></div>
-              <div class="field"><label>Admin Demo PIN</label><input id="stPin" class="input" maxlength="8" /></div>
+              <div class="field" style="justify-content:end;"><span style="font-size:0.78rem;color:var(--muted);">🔒 Login password is managed securely in Firebase Authentication.</span></div>
             </div>
             <div style="margin-top:14px;"><button type="submit" class="btn btn-gold">Save All Settings</button></div>
           </form>
@@ -563,5 +569,6 @@
   <div class="toast" id="toast">Saved!</div>
   <script src="store.js"></script>
   <script src="admin.js"></script>
+  <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>

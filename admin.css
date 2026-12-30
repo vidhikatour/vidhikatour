@@ -401,3 +401,43 @@ th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; colo
   .adm-rv-tabs { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Firebase Auth & Cloud Sync Badge */
+.auth-fields { display: grid; gap: 10px; margin-bottom: 10px; }
+.auth-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid #e5dfd2;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.auth-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.2); }
+.auth-link-btn {
+  margin-top: 10px;
+  border: 0;
+  background: transparent;
+  color: #5d626d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--card-sub);
+  color: var(--muted);
+}
+.sync-badge.sync-ok { background: #ecfdf3; color: #15803d; border-color: rgba(21, 128, 61, 0.25); }
+.sync-badge.sync-saving { background: #fff6da; color: #926600; border-color: rgba(184, 129, 0, 0.28); }
+.sync-badge.sync-err { background: #fef2f2; color: #b91c1c; border-color: rgba(185, 28, 28, 0.28); }
+
+

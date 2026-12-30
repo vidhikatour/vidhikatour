@@ -834,7 +834,6 @@ function renderSettings(data) {
     stDescEn: s.heroDescEn,
     stDescGu: s.heroDescGu,
     stFooter: s.footerNote,
-    stPin: s.adminPin || "1234",
   };
   Object.entries(map).forEach(([id, v]) => {
     const el = document.getElementById(id);
@@ -1085,23 +1084,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("themeToggleBtn").textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
   });
 
-  // PIN gate
-  const overlay = document.getElementById("pinOverlay");
-  if (sessionStorage.getItem("vidhika_admin_unlocked") === "1") overlay.hidden = true;
-  document.getElementById("pinForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const expected = String(window.VidhikaStore.loadData().settings.adminPin || "1234");
-    if (document.getElementById("pinInput").value.trim() === expected) {
-      sessionStorage.setItem("vidhika_admin_unlocked", "1");
-      overlay.hidden = true;
-      showToast("Console unlocked");
-    } else {
-      document.getElementById("pinError").textContent = "Wrong PIN. Default demo PIN is 1234.";
-    }
-  });
-  document.getElementById("lockAdminBtn")?.addEventListener("click", () => {
-    sessionStorage.removeItem("vidhika_admin_unlocked");
-    overlay.hidden = false;
+  // Auth gate is managed securely by firebase-sync.js (Firebase Email/Password Auth + users/{uid}.role == 'admin')
+  window.addEventListener("vidhika:cloud-sync", () => {
+    renderAll();
+    updateBillPreview();
   });
 
   // Default dates
@@ -1531,7 +1517,6 @@ document.addEventListener("DOMContentLoaded", () => {
       heroDescEn: document.getElementById("stDescEn").value.trim(),
       heroDescGu: document.getElementById("stDescGu").value.trim(),
       footerNote: document.getElementById("stFooter").value.trim(),
-      adminPin: document.getElementById("stPin").value.trim() || "1234",
     };
     window.VidhikaStore.saveData(s);
     showToast("Settings saved!");
