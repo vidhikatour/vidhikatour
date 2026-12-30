@@ -393,9 +393,14 @@
     if ((m = t.match(/^Book (.+)$/))) return `${m[1]} બુક કરો`;
     if ((m = t.match(/^(.+?) · (\d+(?:–\d+)?) Passengers$/))) return `${m[1]} · ${m[2]} મુસાફરો`;
     if ((m = t.match(/^(\d+(?:–\d+)?) Bags · (.+)$/))) return `${m[1]} બેગ · ${m[2].replace("Petrol", "પેટ્રોલ").replace("Diesel", "ડીઝલ")}`;
+    if ((m = t.match(/^Showing (.+?) estimates \(One Way ₹(\d+)\/km · Round Trip ₹(\d+)\/km, min (\d+) km\/day\)\. Tap Book to pre-fill the calculator\.$/))) {
+      return `${m[1]} ના અંદાજિત ભાવ (વન વે ₹${m[2]}/km · રાઉન્ડ ટ્રીપ ₹${m[3]}/km, ઓછામાં ઓછા ${m[4]} km/દિવસ). બુક કરો દબાવતા ફોર્મ ભરાઈ જશે.`;
+    }
     if ((m = t.match(/^Showing (.+?) estimates \(₹(\d+)\/km One Way · ₹(\d+)\/km Round Trip\)\. Tap Book to pre-fill the calculator\.$/))) {
       return `${m[1]} ના અંદાજિત ભાવ (વન વે ₹${m[2]}/km · રાઉન્ડ ટ્રીપ ₹${m[3]}/km). બુક કરો દબાવતા ફોર્મ ભરાઈ જશે.`;
     }
+    if (t === "One-Way Distance (km)") return "વન-વે અંતર (km)";
+    if (t === "Round Trip (min 300 km)") return "રાઉન્ડ ટ્રીપ (ઓછામાં ઓછા 300 km)";
     if ((m = t.match(/^Showing (.+?) estimates \(Round Trip ₹(\d+)\/km · \+₹(\d+)\/km over base\)\. Customize stops anytime\.$/))) {
       return `${m[1]} ના અંદાજિત ભાવ (રાઉન્ડ ટ્રીપ ₹${m[2]}/km · +₹${m[3]}/km). સ્ટોપ ગમે ત્યારે બદલી શકો છો.`;
     }

@@ -192,7 +192,6 @@
                   <option value="multiday">Multi-Day Tour (₹18/km)</option>
                   <option value="airport_drop">Airport Drop (₹35/km)</option>
                   <option value="airport_pickup">Airport Pickup (₹45/km)</option>
-                  <option value="local">Local (8 Hr / 80 km)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -216,12 +215,12 @@
                 <input type="time" id="pickupTime" class="form-control" value="07:00" />
               </div>
               <div class="form-group" id="kmGroup">
-                <label for="estKm">Distance (km)</label>
+                <label for="estKm" id="kmLabel">Distance (km)</label>
                 <input type="number" id="estKm" class="form-control" min="5" max="4000" value="100" />
               </div>
               <div class="form-group" id="daysGroup" style="display:none;">
                 <label for="tourDays">Trip Days</label>
-                <input type="number" id="tourDays" class="form-control" min="1" max="20" value="2" />
+                <input type="number" id="tourDays" class="form-control" min="1" max="20" value="1" />
               </div>
               <div class="form-group">
                 <label for="taxiName">Your Name</label>
@@ -394,7 +393,7 @@
                   <th>Route</th>
                   <th>Distance</th>
                   <th>One Way (Est.)</th>
-                  <th>Round Trip / Way (Est.)</th>
+                  <th>Round Trip (min 300 km)</th>
                   <th>Quick Book</th>
                 </tr>
               </thead>
