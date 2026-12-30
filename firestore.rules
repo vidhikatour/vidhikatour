@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidLeadCreate() {
+      let d = request.resource.data;
+      return d.type in ['taxi', 'insurance', 'policy_copy', 'contact']
+        && d.status == 'New'
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 120
+        && d.phone is string && d.phone.size() >= 6 && d.phone.size() <= 25
+        && d.summary is string && d.summary.size() >= 1 && d.summary.size() <= 300
+        && (!('detail' in d) || (d.detail is string && d.detail.size() <= 1200))
+        && (!('pickupTime' in d) || (d.pickupTime is string && d.pickupTime.size() <= 30))
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 600))
+        && (!('estAmount' in d) || (d.estAmount is number && d.estAmount >= 0 && d.estAmount <= 1000000));
+    }
+
+    // Public catalog only (no driver phones, no customer PII)
+    match /siteState/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /mediaAssets/{slot} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Visitors can ONLY submit new inquiries — ZERO public read/edit/delete
+    match /leads/{leadId} {
+      allow create: if isValidLeadCreate();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Strictly Admin-only collections
+    match /policies/{policyId} {
+      allow read, write: if isAdmin();
+    }
+    match /finance/{entryId} {
+      allow read, write: if isAdmin();
+    }
+    match /adminData/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Staff roles — NO public sign-up
+    match /users/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

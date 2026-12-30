@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>VIDHIKA Admin Console v2 — Taxi &amp; Insurance Operations</title>
   <meta name="theme-color" content="#111318" />
   <meta property="og:type" content="website" />
@@ -81,7 +82,7 @@
       <header class="topbar">
         <div class="topbar-title">
           <h2 id="pageTitle">Dashboard</h2>
-          <span id="pageSubtitle">Dzire: ₹20/₹18/₹35/₹45 · Ertiga: ₹22/₹20/₹37/₹47 · Pragnesh Sodhaparmar · +91 7990776976</span>
+          <span id="pageSubtitle">Dzire: ₹20/₹18/₹35/₹45 · Ertiga: ₹22/₹20/₹37/₹47 · Pragnesh Sodhaparmar · +91 7990776975</span>
         </div>
         <div class="topbar-actions">
           <span id="cloudSyncBadge" class="sync-badge sync-saving">● Connecting...</span>
@@ -193,7 +194,7 @@
             </div>
             <div class="form-grid-3">
               <div class="field"><label for="oqName">Primary Name (Owner)</label><input id="oqName" class="input" required placeholder="Pragnesh Sodhaparmar" /></div>
-              <div class="field"><label for="oqPhone">Primary Phone</label><input id="oqPhone" class="input" required placeholder="+91 7990776976" /></div>
+              <div class="field"><label for="oqPhone">Primary Phone</label><input id="oqPhone" class="input" required placeholder="+91 7990776975" /></div>
               <div class="field"><label for="oqRole">Role / Title</label><input id="oqRole" class="input" placeholder="Founder · Booking & Insurance" /></div>
               <div class="field"><label for="oqSecName">2nd Contact Name (Optional)</label><input id="oqSecName" class="input" placeholder="Optional name" /></div>
               <div class="field"><label for="oqSecPhone">2nd Contact Phone (Optional)</label><input id="oqSecPhone" class="input" placeholder="Optional phone" /></div>
@@ -211,7 +212,7 @@
               <div class="field"><label>Category / Type</label><input id="ncType" class="input" placeholder="e.g. Family MPV · 6+1" /></div>
               <div class="field"><label>Plate No.</label><input id="ncPlate" class="input" placeholder="GJ-01-XX-0000" /></div>
               <div class="field"><label>Driver Name</label><input id="ncDriver" class="input" placeholder="e.g. Pragnesh Sodhaparmar" /></div>
-              <div class="field"><label>Driver Phone</label><input id="ncDriverPhone" class="input" placeholder="+91 7990776976" /></div>
+              <div class="field"><label>Driver Phone</label><input id="ncDriverPhone" class="input" placeholder="+91 7990776975" /></div>
               <div class="field"><label>One Way (₹/km)</label><input id="ncOneWay" type="number" class="input" value="20" required /></div>
               <div class="field"><label>Round Trip (₹/km)</label><input id="ncRound" type="number" class="input" value="18" required /></div>
               <div class="field"><label>Airport Drop / Pickup (₹/km)</label><input id="ncDrop" type="number" class="input" value="35" placeholder="Drop rate" /></div>
@@ -498,8 +499,8 @@
             <form id="addContactForm" class="form-grid-3">
               <div class="field"><label>Full Name</label><input id="ctName" class="input" required placeholder="e.g. Pragnesh Sodhaparmar" /></div>
               <div class="field"><label>Role / Label</label><input id="ctRole" class="input" placeholder="e.g. Booking & Insurance Advisory" /></div>
-              <div class="field"><label>Phone Number</label><input id="ctPhone" type="tel" class="input" required placeholder="+91 7990776976" /></div>
-              <div class="field" style="grid-column: span 2;"><label>WhatsApp Link (Optional — auto-built from phone if blank)</label><input id="ctWaUrl" class="input" placeholder="https://wa.me/917990776976" /></div>
+              <div class="field"><label>Phone Number</label><input id="ctPhone" type="tel" class="input" required placeholder="+91 7990776975" /></div>
+              <div class="field" style="grid-column: span 2;"><label>WhatsApp Link (Optional — auto-built from phone if blank)</label><input id="ctWaUrl" class="input" placeholder="https://wa.me/917990776975" /></div>
               <div class="field" style="justify-content:end;gap:8px;">
                 <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
                   <input type="checkbox" id="ctPrimary" /> Set as Primary
@@ -527,7 +528,7 @@
             <div class="form-grid">
               <div class="field full"><label>Top Announcement Bar (blank = hidden)</label><input id="stNotice" class="input" placeholder="e.g. Use code VIDHIKA10 for 10% off base fare!" /></div>
               <div class="field"><label>Primary Owner Name (Fallback)</label><input id="stOwnerName" class="input" placeholder="Pragnesh Sodhaparmar" /></div>
-              <div class="field"><label>Primary Phone (Fallback)</label><input id="stOwnerPhone" class="input" placeholder="+91 7990776976" /></div>
+              <div class="field"><label>Primary Phone (Fallback)</label><input id="stOwnerPhone" class="input" placeholder="+91 7990776975" /></div>
               <div class="field full"><label>Owner Role / Title</label><input id="stOwnerRole" class="input" placeholder="Founder · Booking & Insurance Advisory" /></div>
               <div class="field"><label>Display Phone</label><input id="stPhone" class="input" /></div>
               <div class="field"><label>WhatsApp Number (digits only)</label><input id="stWhatsapp" class="input" /></div>
@@ -558,7 +559,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-dark btn-sm" id="exportJsonBtn">Export JSON Backup</button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="importJsonInput" accept="application/json" style="display:none;" /></label>
-              <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Demo Data</button>
+              <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Website Defaults</button>
             </div>
           </div>
         </section>

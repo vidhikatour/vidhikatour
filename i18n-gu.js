@@ -274,14 +274,14 @@
     "Toll, parking, waiting charges (if applicable), and driver allowance (for applicable outstation trips) are extra. Final fare is calculated based on confirmed booking details, applicable KM rate and additional charges.":
       "ટોલ, પાર્કિંગ, વેઇટિંગ ચાર્જ અને ડ્રાઇવર ભથ્થું (આઉટસ્ટેશન ટ્રીપ માટે) અલગથી રહેશે. અંતિમ ભાડું બુકિંગ વિગતો અને લાગુ KM દર મુજબ ગણાશે.",
     "How can I book a cab or inquire about motor insurance?": "હું કેબ બુક અથવા વાહન વીમાની પૂછપરછ કેવી રીતે કરું?",
-    "Submit the quick form on this website or call/WhatsApp Pragnesh Sodhaparmar directly at +91 7990776976.":
-      "આ website પરનું ફોર્મ ભરો અથવા સીધા Pragnesh Sodhaparmar ને +91 7990776976 પર કૉલ/WhatsApp કરો.",
+    "Submit the quick form on this website or call/WhatsApp Pragnesh Sodhaparmar directly at +91 7990776975.":
+      "આ website પરનું ફોર્મ ભરો અથવા સીધા Pragnesh Sodhaparmar ને +91 7990776975 પર કૉલ/WhatsApp કરો.",
     "Can I renew an expired car, bike or commercial taxi insurance policy?": "શું એક્સપાયર થયેલી કાર, બાઇક કે ટેક્સી વીમા પોલિસી રિન્યુ થાય?",
     "Yes! Share your RC book or previous policy photo on WhatsApp. We arrange quick video inspection and send multiple insurer comparisons.":
       "હા! WhatsApp પર RC બુક કે જૂની પોલિસીનો photo મોકલો. અમે ઝડપી વીડિયો ઇન્સ્પેક્શન કરાવીને વિવિધ કંપનીના ભાવ આપીએ છીએ.",
     "Do you help during accident or motor insurance claims?": "શું અકસ્માત કે વીમા ક્લેમ સમયે મદદ મળે છે?",
-    "Yes. Call or WhatsApp Pragnesh Sodhaparmar (+91 7990776976) directly for claim filing, cashless garage coordination, and surveyor follow-ups.":
-      "હા! ક્લેમ ફાઇલિંગ, કેશલેસ ગેરેજ કોઓર્ડિનેશન અને સર્વેયર ફોલો-અપ માટે સીધા Pragnesh Sodhaparmar (+91 7990776976) નો સંપર્ક કરો.",
+    "Yes. Call or WhatsApp Pragnesh Sodhaparmar (+91 7990776975) directly for claim filing, cashless garage coordination, and surveyor follow-ups.":
+      "હા! ક્લેમ ફાઇલિંગ, કેશલેસ ગેરેજ કોઓર્ડિનેશન અને સર્વેયર ફોલો-અપ માટે સીધા Pragnesh Sodhaparmar (+91 7990776975) નો સંપર્ક કરો.",
 
     // Contact Section
     "Booking & Enquiry": "બુકિંગ અને પૂછપરછ",
@@ -314,6 +314,9 @@
     "Holiday Packages": "હોલિડે પેકેજ",
     "Track Booking Status": "બુકિંગ સ્ટેટસ ટ્રેક કરો",
     "Admin Console →": "એડમિન પેનલ →",
+    "Privacy Policy": "ગોપનીયતા નીતિ (Privacy Policy)",
+    "Terms & Conditions": "નિયમો અને શરતો (Terms)",
+    "Terms": "નિયમો",
     "© 2026 VIDHIKA Insurance | Tour & Travel. All rights reserved.": "© 2026 VIDHIKA વીમો | ટૂર & ટ્રાવેલ. સર્વ હક સુરક્ષિત.",
 
     // Mobile Bottom Bar
@@ -378,6 +381,12 @@
       "Enter your Reference ID (e.g.": "તમારો Reference ID (દા.ત.",
       ") or mobile number to see live status and assigned driver details.":
         ") અથવા મોબાઇલ નંબર નાખીને લાઇવ સ્ટેટસ અને ડ્રાઇવરની વિગતો જુઓ.",
+      "I agree to the": "હું સંમત છું:",
+      "and": "અને",
+      "for handling my enquiry.": "મારી પૂછપરછ માટે.",
+      "For your privacy, bookings are kept private on our Admin desk. Call or WhatsApp":
+        "તમારી ગોપનીયતા માટે બુકિંગ વિગતો અમારા Admin ડેસ્ક પર ખાનગી રાખવામાં આવે છે. કૉલ અથવા WhatsApp કરો:",
+      "with your Reference ID for live updates.": "તમારા Reference ID સાથે લાઇવ અપડેટ માટે.",
       "Gujarat, India (Update address in Admin)": "ગુજરાત, ભારત (Admin માં સરનામું અપડેટ કરો)",
       "Gujarat, India": "ગુજરાત, ભારત",
       "Driver:": "ડ્રાઇવર:",

@@ -126,8 +126,8 @@ function applySettings() {
   const primary = activeContacts.find((c) => c.isPrimary) || activeContacts[0] || {
     name: settings.ownerName || "Pragnesh Sodhaparmar",
     role: settings.ownerRole || "Founder · Booking & Insurance Advisory",
-    phone: settings.ownerPhone || "+91 7990776976",
-    whatsappUrl: `https://wa.me/${(settings.whatsappNumber || "917990776976").replace(/\D/g, "")}`,
+    phone: settings.ownerPhone || "+91 7990776975",
+    whatsappUrl: `https://wa.me/${(settings.whatsappNumber || "917990776975").replace(/\D/g, "")}`,
   };
   const primaryWaBase = resolveWaBase(primary);
   const primaryTel = telHref(primary.phone);
@@ -214,8 +214,8 @@ function getActiveContacts() {
       id: "fallback",
       name: data.settings.ownerName || "Pragnesh Sodhaparmar",
       role: data.settings.ownerRole || "Founder · Booking & Insurance Advisory",
-      phone: data.settings.ownerPhone || "+91 7990776976",
-      whatsappUrl: `https://wa.me/${(data.settings.whatsappNumber || "917990776976").replace(/\D/g, "")}`,
+      phone: data.settings.ownerPhone || "+91 7990776975",
+      whatsappUrl: `https://wa.me/${(data.settings.whatsappNumber || "917990776975").replace(/\D/g, "")}`,
       isPrimary: true,
       active: true,
     },
@@ -224,7 +224,7 @@ function getActiveContacts() {
 
 function extractWaDigits(urlOrPhone) {
   const d = String(urlOrPhone || "").replace(/\D/g, "");
-  if (!d) return "917990776976";
+  if (!d) return "917990776975";
   return d.length === 10 ? `91${d}` : d;
 }
 
@@ -236,7 +236,7 @@ function resolveWaBase(contact) {
 
 function telHref(phone) {
   const d = String(phone || "").replace(/\D/g, "");
-  if (!d) return "tel:+917990776976";
+  if (!d) return "tel:+917990776975";
   return `tel:+${d.length === 10 ? "91" + d : d}`;
 }
 
@@ -294,7 +294,8 @@ function setSelectedVehicle(vehicleId, opts = {}) {
 function resolveMedia(src) {
   const s = String(src || "").trim();
   if (!s) return "";
-  return (window.__VID_MEDIA && window.__VID_MEDIA[s]) || s;
+  const mapped = (window.__VID_MEDIA && window.__VID_MEDIA[s]) || s;
+  return window.VidhikaStore.sanitizeUrl ? window.VidhikaStore.sanitizeUrl(mapped, "") : mapped;
 }
 
 function getVehiclePhoto(v, slot) {
@@ -1138,9 +1139,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const phone = document.getElementById("eaPhone").value.trim();
     const veh = document.getElementById("eaVehicle").value.trim();
     const expiryDate = document.getElementById("eaDate").value;
-    const pol = window.VidhikaStore.addPolicyAlert({ holder, phone, vehicleOrMember: veh, expiryDate, type: "Motor Renewal Alert" });
+    const lead = window.VidhikaStore.addLead({
+      type: "insurance",
+      name: holder,
+      phone,
+      summary: `Renewal Reminder · ${veh}`,
+      detail: `Expiry Date: ${expiryDate} · Vehicle: ${veh}`,
+    });
     e.target.reset();
-    openModal("Renewal Reminder Saved!", pol.id, `Name: ${holder}\nPhone: ${phone}\nVehicle: ${veh}\nExpiry Date: ${expiryDate}`);
+    openModal("Renewal Reminder Saved!", lead.id, `VIDHIKA Insurance — Renewal Reminder\nRef ID: ${lead.id}\nName: ${holder}\nPhone: ${phone}\nVehicle: ${veh}\nExpiry Date: ${expiryDate}`);
   });
 
   document.getElementById("trackerForm")?.addEventListener("submit", (e) => {
@@ -1152,7 +1159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     box.hidden = false;
     if (!match) {
-      box.innerHTML = `No booking or quote found for "<strong>${esc(q)}</strong>". Check your Ref ID (e.g. <strong>LD-1003</strong>) or mobile number.`;
+      box.innerHTML = `For your privacy, bookings are kept private on our Admin desk. No matching request found on this device for "<strong>${esc(q)}</strong>". Please call or WhatsApp <strong>+91 7990776975</strong> for live status updates.`;
       return;
     }
     const steps = ["New", "Contacted", "Confirmed", "Completed"];
@@ -1231,7 +1238,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeContacts = getActiveContacts();
     const primary = activeContacts.find((c) => c.isPrimary) || activeContacts[0];
     const waNum = extractWaDigits(resolveWaBase(primary));
-    const waDisplay = primary.phone || "+91 7990776976";
+    const waDisplay = primary.phone || "+91 7990776975";
     const waMsg = encodeURIComponent(
       `Hello VIDHIKA Insurance, I have requested my policy copy.\nRef ID: ${lead.id}\nName: ${name}\nMobile: ${phoneDigits}\nVehicle / Policy ID: ${vehicle}${dob ? `\nDOB: ${dob}` : ""}${note ? `\nNote: ${note}` : ""}`
     );

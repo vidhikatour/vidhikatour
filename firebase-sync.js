@@ -195,7 +195,6 @@ function buildPublicPayload(fullData) {
     faqs: clone(fullData.faqs || []),
     testimonials: clone(fullData.testimonials || []),
     contacts: clone(fullData.contacts || []),
-    drivers: clone(fullData.drivers || []),
     updatedAt: new Date().toISOString(),
   };
   return { payload: extractMediaRefs(raw, mediaBucket), mediaBucket };
@@ -245,59 +244,131 @@ window.VidhikaStore.addLead = function (lead) {
   return entry;
 };
 
-async function pushAllToCloud(data) {
-  if (!adminReady) return;
+let isPushInFlight = false;
+let queuedPushData = null;
+
+async function pushAllToCloud(data, isManual = false) {
+  if (!adminReady) {
+    if (isManual) toast("⚠️ Please sign in as Admin first.");
+    return;
+  }
+  if (isPushInFlight) {
+    queuedPushData = data;
+    return;
+  }
+  isPushInFlight = true;
   setBadge("● Saving...", "saving");
+  let siteSaved = false;
+  let partialWarn = "";
   try {
     const { payload, mediaBucket } = buildPublicPayload(data);
-    // Save any custom uploaded images first (<= 850KB each safe limit)
+    // 1. Save custom uploaded images first (isolated so one image error doesn't block siteState)
     for (const [key, dataUrl] of Object.entries(mediaBucket)) {
       if (dataUrl.length < 900000) {
-        await setDoc(doc(db, "mediaAssets", key), { dataUrl, updatedAt: payload.updatedAt });
+        try {
+          await setDoc(doc(db, "mediaAssets", key), { dataUrl, updatedAt: payload.updatedAt });
+        } catch (imgErr) {
+          console.warn("Media save warning:", key, imgErr?.message);
+          partialWarn = partialWarn || "some photo skipped";
+        }
       }
     }
+    // 2. Immediately publish public catalog/rates/contacts to live website!
     await setDoc(doc(db, "siteState", "public"), payload);
+    siteSaved = true;
 
-    // Sync leads, policies, finance diffs
-    for (const colName of SYNC_KEYS) {
-      const list = Array.isArray(data[colName]) ? data[colName] : [];
-      const nextIds = new Set();
-      for (const item of list) {
-        if (!item || !item.id) continue;
-        const docId = String(item.id);
-        nextIds.add(docId);
-        // Avoid storing huge policy PDFs over 900KB in Firestore doc
-        const cleanItem = clone(item);
-        if (colName === "policies" && cleanItem.fileData && cleanItem.fileData.length > 900000) {
-          cleanItem.fileData = "";
-          cleanItem.fileName = `${cleanItem.fileName || "file"} (too large for Firestore — share on WhatsApp)`;
-        }
-        await setDoc(doc(db, colName, docId), cleanItem);
-      }
-      for (const oldId of lastKnownIds[colName]) {
-        if (!nextIds.has(oldId)) {
-          await deleteDoc(doc(db, colName, oldId));
-        }
-      }
-      lastKnownIds[colName] = nextIds;
+    // 3. Save Admin-only drivers safely
+    try {
+      await setDoc(doc(db, "adminData", "drivers"), { items: clone(data.drivers || []), updatedAt: payload.updatedAt });
+    } catch (e) {
+      if (e?.code !== "permission-denied") console.warn("Drivers sync skipped:", e?.message);
     }
-    setBadge("● Cloud Synced", "ok");
+
+    // 4. Sync leads, policies, finance diffs (isolated so secondary issue never blocks live site!)
+    for (const colName of SYNC_KEYS) {
+      try {
+        const list = Array.isArray(data[colName]) ? data[colName] : [];
+        const nextIds = new Set();
+        for (const item of list) {
+          if (!item || !item.id) continue;
+          const docId = String(item.id);
+          nextIds.add(docId);
+          const cleanItem = clone(item);
+          if (colName === "policies" && cleanItem.fileData && cleanItem.fileData.length > 900000) {
+            cleanItem.fileData = "";
+            cleanItem.fileName = `${cleanItem.fileName || "file"} (too large for Firestore — share on WhatsApp)`;
+          }
+          await setDoc(doc(db, colName, docId), cleanItem);
+        }
+        for (const oldId of lastKnownIds[colName]) {
+          if (!nextIds.has(oldId)) {
+            await deleteDoc(doc(db, colName, oldId));
+          }
+        }
+        lastKnownIds[colName] = nextIds;
+      } catch (colErr) {
+        console.warn(`${colName} sync warning:`, colErr?.message);
+        partialWarn = partialWarn || colName;
+      }
+    }
+
+    if (partialWarn) {
+      setBadge("● Live (Partial)", "saving");
+      toast(`✓ Live website updated! (Note: ${partialWarn})`);
+    } else {
+      setBadge("● Cloud Synced", "ok");
+      toast("✓ Live on website!");
+    }
   } catch (err) {
     console.error("Cloud sync save error:", err);
-    setBadge("● Sync Error", "err");
+    setBadge(siteSaved ? "● Live (Partial)" : "● Sync Error", siteSaved ? "saving" : "err");
     toast("⚠️ Cloud save error: " + (err?.code || err?.message || "check connection"));
+  } finally {
+    isPushInFlight = false;
+    if (queuedPushData) {
+      const next = queuedPushData;
+      queuedPushData = null;
+      pushAllToCloud(next);
+    }
   }
 }
+
+let pendingSaveSnapshot = null;
+function flushPendingSave() {
+  if (!pendingSaveSnapshot || !adminReady || !isAdminPage) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  const snap = pendingSaveSnapshot;
+  pendingSaveSnapshot = null;
+  pushAllToCloud(snap);
+}
+
+window.addEventListener("pagehide", flushPendingSave);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushPendingSave();
+});
 
 window.VidhikaStore.saveData = function (data) {
   const ok = origSaveData(data);
   if (!isApplyingRemote && adminReady && isAdminPage) {
+    pendingSaveSnapshot = clone(data);
     clearTimeout(saveTimer);
     setBadge("● Saving...", "saving");
-    saveTimer = setTimeout(() => pushAllToCloud(clone(data)), 420);
+    saveTimer = setTimeout(flushPendingSave, 150);
   }
   return ok;
 };
+
+if (isAdminPage) {
+  const badgeEl = document.getElementById("cloudSyncBadge");
+  if (badgeEl) {
+    badgeEl.style.cursor = "pointer";
+    badgeEl.title = "Click to push all changes live to the website now";
+    badgeEl.addEventListener("click", () => {
+      pushAllToCloud(clone(window.VidhikaStore.loadData()), true);
+    });
+  }
+}
 
 // ================= PUBLIC WEBSITE MODE =================
 function startPublicListener() {
@@ -346,6 +417,15 @@ async function loadAdminCloudData(user) {
   const leads = leadsSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const policies = polSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
   const finance = finSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+  try {
+    const drvSnap = await getDoc(doc(db, "adminData", "drivers"));
+    if (drvSnap.exists() && Array.isArray(drvSnap.data()?.items)) {
+      current.drivers = drvSnap.data().items;
+    }
+  } catch (e) {
+    if (e?.code !== "permission-denied") console.warn("Drivers load skipped:", e?.message);
+  }
 
   current.leads = leads;
   current.policies = policies;

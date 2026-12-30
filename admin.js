@@ -17,7 +17,7 @@ const SECTION_META = {
   promos: ["Promo Codes", "Create live discount codes usable in the website fare calculator."],
   insurance: ["Insurance Plans & FAQs", "Manage policy cards and helpful customer FAQs."],
   testimonials: ["Customer Reviews", "Publish or remove testimonials on the website."],
-  settings: ["Settings & Backup", "Phone, WhatsApp, fare rules, EN/ગુજ copy, PIN & JSON backup."],
+  settings: ["Settings & Backup", "Phone, WhatsApp, fare rules, EN/ગુજ copy & JSON backup."],
 };
 
 const STATUSES = ["New", "Contacted", "Confirmed", "Completed", "Cancelled"];
@@ -25,7 +25,8 @@ let leadViewMode = "list";
 let adminPreviewVehicleId = "";
 
 const esc = (v) => window.VidhikaStore.escapeHtml(v);
-const resolveAdminMedia = (src) => (window.__VID_MEDIA && window.__VID_MEDIA[src]) || src || "assets/dzire.jpg";
+const safeUrl = (u, fb = "") => window.VidhikaStore.sanitizeUrl(u, fb);
+const resolveAdminMedia = (src) => safeUrl((window.__VID_MEDIA && window.__VID_MEDIA[src]) || src, "assets/dzire.jpg");
 
 let toastTimer;
 function showToast(msg) {
@@ -336,7 +337,7 @@ function renderDispatch(data) {
 
   document.getElementById("adminFleetGrid").innerHTML = data.fleet.map((v) => `
     <form class="item-card fleet-form" data-id="${esc(v.id)}">
-      ${v.image ? `<img src="${esc(v.image)}" alt="${esc(v.name)}" class="fleet-thumb" />` : ""}
+      ${v.image ? `<img src="${esc(resolveAdminMedia(v.image))}" alt="${esc(v.name)}" class="fleet-thumb" />` : ""}
       <div class="item-card-head">
         <div><h4>${esc(v.name)}</h4><small>${esc(v.plateNo || "")} · Driver: ${esc(v.driverName || "Not set")}</small></div>
         <span class="badge ${v.active !== false ? "status-Completed" : "status-Cancelled"}">${v.active !== false ? "Active" : "Hidden"}</span>
@@ -345,7 +346,7 @@ function renderDispatch(data) {
         <div class="field"><label>Car Name</label><input class="input" name="name" value="${esc(v.name)}" required /></div>
         <div class="field"><label>Plate No.</label><input class="input" name="plateNo" value="${esc(v.plateNo || "")}" /></div>
         <div class="field"><label>Driver Name</label><input class="input" name="driverName" value="${esc(v.driverName || "")}" placeholder="e.g. PRAGNESH" /></div>
-        <div class="field"><label>Driver Phone</label><input class="input" name="driverPhone" value="${esc(v.driverPhone || "")}" placeholder="+91 7990776976" /></div>
+        <div class="field"><label>Driver Phone</label><input class="input" name="driverPhone" value="${esc(v.driverPhone || "")}" placeholder="+91 7990776975" /></div>
         <div class="field"><label>One Way (₹/km)</label><input class="input" type="number" name="rate" value="${Number(v.rate ?? s.rateOneWay ?? 20)}" required /></div>
         <div class="field"><label>Round Trip (₹/km)</label><input class="input" type="number" name="rateRoundTrip" value="${Number(v.rateRoundTrip ?? s.rateRoundTrip ?? 18)}" required /></div>
         <div class="field"><label>Airport Drop (₹/km)</label><input class="input" type="number" name="rateAirportDrop" value="${Number(v.rateAirportDrop ?? s.rateAirportDrop ?? 35)}" /></div>
@@ -472,7 +473,7 @@ function renderPolicies(data) {
   const cStatuses = ["Active", "Renewal Due", "Claim Open", "Renewed"];
   document.getElementById("policiesTbody").innerHTML = sorted.map((p) => {
     const b = expiryBadge(p.expiryDate);
-    const wa = `https://wa.me/${cleanPhone(p.phone)}?text=${encodeURIComponent(`Hello ${p.holder}, reminder from ${data.settings.ownerName || "VIDHIKA Insurance"}: your ${p.type} policy (${p.vehicleOrMember}) expires on ${p.expiryDate}. You can also download your policy copy on our website using Policy ID ${p.id} + your mobile/DOB!`)}`;
+    const wa = `https://wa.me/${cleanPhone(p.phone)}?text=${encodeURIComponent(`Hello ${p.holder}, reminder from ${data.settings.ownerName || "VIDHIKA Insurance"}: your ${p.type} policy (${p.vehicleOrMember}) expires on ${p.expiryDate}. Reply on WhatsApp if you need renewal quotes or your official policy copy PDF.`)}`;
     const hasFile = Boolean(p.fileData);
     return `<tr>
       <td><strong>${esc(p.holder)}</strong><br/><small style="color:var(--muted);">${esc(p.id)} · ${esc(p.phone || "No Phone")}</small></td>
@@ -648,7 +649,7 @@ function renderRoutesAndTours(data) {
 
   document.getElementById("adminPackagesGrid").innerHTML = data.tourPackages.map((p) => {
     const rawImg = p.image || "assets/dwarka.jpg";
-    const thumbSrc = (window.__VID_MEDIA && window.__VID_MEDIA[rawImg]) || rawImg;
+    const thumbSrc = safeUrl((window.__VID_MEDIA && window.__VID_MEDIA[rawImg]) || rawImg, "assets/dwarka.jpg");
     return `
     <form class="item-card pkg-edit-form" data-id="${esc(p.id)}">
       <img src="${esc(thumbSrc)}" alt="${esc(p.title)}" class="fleet-thumb" />
@@ -860,7 +861,7 @@ function renderMediaAndPillars(data) {
       .map(
         (sl) => `
       <div class="item-card" data-media-key="${sl.key}">
-        <img src="${esc(m[sl.key] || "")}" alt="${esc(sl.label)}" class="fleet-thumb" style="${sl.key === "logo" ? "object-fit:contain;background:#fff;padding:10px;" : ""}" />
+        <img src="${esc(safeUrl(m[sl.key], ""))}" alt="${esc(sl.label)}" class="fleet-thumb" style="${sl.key === "logo" ? "object-fit:contain;background:#fff;padding:10px;" : ""}" />
         <div class="item-card-head">
           <div><h4>${esc(sl.label)}</h4><small>${esc(sl.hint)}</small></div>
         </div>
@@ -946,6 +947,39 @@ function normalizeWaLink(rawUrl, phone) {
   const digits = String(phone || "").replace(/\D/g, "");
   if (!digits) return "";
   return `https://wa.me/${digits.length === 10 ? "91" + digits : digits}`;
+}
+
+function syncPrimaryContactFromSettings(store) {
+  const s = store.settings || {};
+  const name = (s.ownerName || "Pragnesh Sodhaparmar").trim();
+  const phone = (s.ownerPhone || "").trim();
+  const role = (s.ownerRole || "Founder · Booking & Insurance Advisory").trim();
+  if (!phone) return;
+  const waUrl = normalizeWaLink(s.whatsappNumber ? `https://wa.me/${String(s.whatsappNumber).replace(/\D/g, "")}` : "", phone);
+  s.whatsappNumber = waUrl.replace(/\D/g, "");
+  s.phoneDisplay = s.secondaryPhone
+    ? `${phone} (${name}) | ${s.secondaryPhone} (${s.secondaryName || ""})`
+    : `${phone} (${name})`;
+  store.contacts = Array.isArray(store.contacts) ? store.contacts : [];
+  let primary = store.contacts.find((c) => c && c.isPrimary) || store.contacts[0];
+  if (primary) {
+    primary.name = name;
+    primary.phone = phone;
+    primary.role = role;
+    primary.whatsappUrl = waUrl;
+    primary.isPrimary = true;
+    primary.active = true;
+  } else {
+    store.contacts.push({
+      id: window.VidhikaStore.uid("ct"),
+      name,
+      role,
+      phone,
+      whatsappUrl: waUrl,
+      isPrimary: true,
+      active: true,
+    });
+  }
 }
 
 function renderContacts(data) {
@@ -1163,9 +1197,7 @@ document.addEventListener("DOMContentLoaded", () => {
     s.settings.ownerRole = document.getElementById("oqRole").value.trim();
     s.settings.secondaryName = document.getElementById("oqSecName")?.value.trim() || "";
     s.settings.secondaryPhone = document.getElementById("oqSecPhone")?.value.trim() || "";
-    s.settings.phoneDisplay = s.settings.secondaryPhone
-      ? `${s.settings.ownerPhone} (${s.settings.ownerName}) | ${s.settings.secondaryPhone} (${s.settings.secondaryName})`
-      : `${s.settings.ownerPhone} (${s.settings.ownerName})`;
+    syncPrimaryContactFromSettings(s);
     window.VidhikaStore.saveData(s);
     showToast("Booking contacts saved!");
     renderAll();
@@ -1181,7 +1213,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const shortLabel = document.getElementById("ncShort").value.trim();
     const plateNo = document.getElementById("ncPlate").value.trim() || "GJ-XX-XX-XXXX";
     const driverName = document.getElementById("ncDriver").value.trim() || s.settings.ownerName || "PRAGNESH";
-    const driverPhone = document.getElementById("ncDriverPhone").value.trim() || s.settings.ownerPhone || "+91 7990776976";
+    const driverPhone = document.getElementById("ncDriverPhone").value.trim() || s.settings.ownerPhone || "+91 7990776975";
     const oneWay = Number(document.getElementById("ncOneWay").value || s.settings.rateOneWay || 20);
     const round = Number(document.getElementById("ncRound").value || s.settings.rateRoundTrip || 18);
     const drop = Number(document.getElementById("ncDrop").value || s.settings.rateAirportDrop || 35);
@@ -1522,6 +1554,7 @@ document.addEventListener("DOMContentLoaded", () => {
       heroDescGu: document.getElementById("stDescGu").value.trim(),
       footerNote: document.getElementById("stFooter").value.trim(),
     };
+    syncPrimaryContactFromSettings(s);
     window.VidhikaStore.saveData(s);
     showToast("Settings saved!");
     renderAll();
@@ -1535,15 +1568,21 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("importJsonInput").addEventListener("change", (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      showToast("Backup file too large (max 5 MB)");
+      e.target.value = "";
+      return;
+    }
     const r = new FileReader();
     r.onload = () => {
       try {
         const parsed = JSON.parse(String(r.result));
-        if (parsed?.settings && Array.isArray(parsed.fleet)) {
-          window.VidhikaStore.saveData(parsed);
-          showToast("Backup restored!");
+        const clean = window.VidhikaStore.validateBackup(parsed);
+        if (clean) {
+          window.VidhikaStore.saveData(clean);
+          showToast("Validated backup restored!");
           renderAll();
-        } else showToast("Invalid JSON");
+        } else showToast("Invalid backup schema — import blocked");
       } catch {
         showToast("Failed to parse JSON");
       }
@@ -1552,9 +1591,14 @@ document.addEventListener("DOMContentLoaded", () => {
     e.target.value = "";
   });
   document.getElementById("resetDataBtn").addEventListener("click", () => {
-    if (confirm("Reset all data to starter Dzire + Ertiga demo data?")) {
-      window.VidhikaStore.resetData();
-      showToast("Reset complete");
+    if (confirm("Reset website catalog defaults (rates, routes, tours, plans, FAQs, reviews, photos)? Your live leads, policies, finance & drivers will be preserved.")) {
+      const cur = window.VidhikaStore.loadData();
+      const fresh = JSON.parse(JSON.stringify(window.VidhikaStore.DEFAULT_DATA));
+      ["leads", "policies", "finance", "drivers"].forEach((k) => {
+        if (Array.isArray(cur[k])) fresh[k] = cur[k];
+      });
+      window.VidhikaStore.saveData(fresh);
+      showToast("Website defaults restored (customer records kept)");
       renderAll();
     }
   });

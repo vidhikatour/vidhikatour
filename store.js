@@ -18,7 +18,7 @@
     settings: {
       businessName: "VIDHIKA",
       ownerName: "Pragnesh Sodhaparmar",
-      ownerPhone: "+91 7990776976",
+      ownerPhone: "+91 7990776975",
       ownerRole: "Founder · Booking & Insurance Advisory",
       secondaryName: "",
       secondaryPhone: "",
@@ -31,8 +31,8 @@
         "Trusted car, bike & commercial taxi insurance advisory paired with our clean Swift Dzire & Ertiga AC taxis for airport rides, outstation trips & tours.",
       heroDescGu:
         "કાર, બાઇક અને કોમર્શિયલ ટેક્સી વીમા માટે સાચી સલાહ — અને અમારી સ્વચ્છ AC Swift Dzire અને Ertiga ગાડીઓ સાથે એરપોર્ટ અને આઉટસ્ટેશન સેવા.",
-      phoneDisplay: "+91 7990776976 (Pragnesh Sodhaparmar)",
-      whatsappNumber: "917990776976",
+      phoneDisplay: "+91 7990776975 (Pragnesh Sodhaparmar)",
+      whatsappNumber: "917990776975",
       email: "info@vidhikaservices.com",
       address: "Gujarat, India (Update address in Admin)",
       hours: "24/7 Booking & Enquiry",
@@ -47,7 +47,6 @@
       minKmPerDay: 300,
       finalFareNote:
         "Final fare will be calculated based on confirmed booking details, applicable KM rate and additional charges.",
-      adminPin: "1234",
     },
 
     pillars: {
@@ -91,7 +90,7 @@
         plateNo: "GJ-XX-XX-XXXX",
         fuel: "CNG / Petrol",
         driverName: "Pragnesh Sodhaparmar",
-        driverPhone: "+91 7990776976",
+        driverPhone: "+91 7990776975",
         active: true,
       },
       {
@@ -113,7 +112,7 @@
         plateNo: "GJ-XX-XX-XXXX",
         fuel: "CNG / Petrol",
         driverName: "Pragnesh Sodhaparmar",
-        driverPhone: "+91 7990776976",
+        driverPhone: "+91 7990776975",
         active: true,
       },
     ],
@@ -123,15 +122,15 @@
         id: "ct1",
         name: "Pragnesh Sodhaparmar",
         role: "Founder · Booking & Insurance Advisory",
-        phone: "+91 7990776976",
-        whatsappUrl: "https://wa.me/917990776976",
+        phone: "+91 7990776975",
+        whatsappUrl: "https://wa.me/917990776975",
         isPrimary: true,
         active: true,
       },
     ],
 
     drivers: [
-      { id: "drv1", name: "Pragnesh Sodhaparmar", phone: "+91 7990776976", carId: "dzire", carLabel: "Maruti Swift Dzire", status: "Free" },
+      { id: "drv1", name: "Pragnesh Sodhaparmar", phone: "+91 7990776975", carId: "dzire", carLabel: "Maruti Swift Dzire", status: "Free" },
     ],
 
     routes: [
@@ -162,18 +161,14 @@
       { id: "p8", category: "support", icon: "doc", title: "Claim Support Desk", description: "Step-by-step guidance for cashless garage claims, surveyor follow-up & paperwork.", ctaLabel: "Talk to Us →", quoteValue: "Claim Assistance", active: true },
     ],
 
-    policies: [
-      { id: "POL-201", holder: "Rajesh Patel", phone: "9825033112", dob: "1990-05-15", vehicleOrMember: "GJ-01-KL-4521 (Swift Dzire)", insurer: "HDFC Ergo", type: "Zero-Dep Car", premium: 14200, expiryDate: addDaysIso(5), claimStatus: "Renewal Due", fileData: "", fileName: "", fileType: "" },
-      { id: "POL-202", holder: "Chirag Desai", phone: "9879066221", dob: "1988-11-22", vehicleOrMember: "GJ-01-AT-9088 (Taxi Cab)", insurer: "ICICI Lombard", type: "Commercial Taxi", premium: 26800, expiryDate: addDaysIso(19), claimStatus: "Active", fileData: "", fileName: "", fileType: "" },
-      { id: "POL-203", holder: "Meena Shah", phone: "9909012990", dob: "1992-03-08", vehicleOrMember: "GJ-01-AB-3344 (Private Car)", insurer: "Bajaj Allianz", type: "Comprehensive Car", premium: 11800, expiryDate: addDaysIso(140), claimStatus: "Active", fileData: "", fileName: "", fileType: "" },
-    ],
+    policies: [],
 
     faqs: [
       { id: "f1", q: "What are VIDHIKA's official per-km taxi rates?", a: "One Way: ₹20/km · Round Trip: ₹18/km · Airport Drop: ₹35/km · Airport Pickup: ₹45/km. Night Charge: applicable rate + ₹2/km extra. Ertiga MPV: +₹2/km." },
       { id: "f2", q: "Are toll, parking, waiting & driver allowance included?", a: "Toll, parking, waiting charges (if applicable), and driver allowance (for applicable outstation trips) are extra. Final fare is calculated based on confirmed booking details, applicable KM rate and additional charges." },
-      { id: "f3", q: "How can I book a cab or inquire about motor insurance?", a: "Submit the quick form on this website or call/WhatsApp Pragnesh Sodhaparmar directly at +91 7990776976." },
+      { id: "f3", q: "How can I book a cab or inquire about motor insurance?", a: "Submit the quick form on this website or call/WhatsApp Pragnesh Sodhaparmar directly at +91 7990776975." },
       { id: "f4", q: "Can I renew an expired car, bike or commercial taxi insurance policy?", a: "Yes! Share your RC book or previous policy photo on WhatsApp. We arrange quick video inspection and send multiple insurer comparisons." },
-      { id: "f5", q: "Do you help during accident or motor insurance claims?", a: "Yes. Call or WhatsApp Pragnesh Sodhaparmar (+91 7990776976) directly for claim filing, cashless garage coordination, and surveyor follow-ups." },
+      { id: "f5", q: "Do you help during accident or motor insurance claims?", a: "Yes. Call or WhatsApp Pragnesh Sodhaparmar (+91 7990776975) directly for claim filing, cashless garage coordination, and surveyor follow-ups." },
     ],
 
     testimonials: [
@@ -182,17 +177,9 @@
       { id: "t3", name: "Karan Mehta", role: "Airport Transfer Client", rating: 5, quote: "Always punctual for early morning airport drops. One reliable name for both taxi service and motor insurance." },
     ],
 
-    leads: [
-      { id: "LD-1003", type: "taxi", status: "Confirmed", createdAt: new Date(Date.now() - 86400000 * 0.4).toISOString(), name: "Nilesh Trivedi", phone: "9825011223", pickupTime: "06:30", summary: "Ahmedabad → Surat (One Way)", detail: "Swift Dzire · 265 km · ₹20/km · Est: ₹5,300", assignedDriverId: "drv1", assignedDriver: "Pragnesh Sodhaparmar · Maruti Swift Dzire", assignedDriverPhone: "+91 7990776976", estAmount: 5300, notes: "Pickup at 6:30 AM sharp." },
-      { id: "LD-1002", type: "insurance", status: "Contacted", createdAt: new Date(Date.now() - 86400000 * 1.2).toISOString(), name: "Priya Joshi", phone: "9879044556", pickupTime: "", summary: "Motor - Commercial Taxi / Cab (Renewal)", detail: "Vehicle: GJ-01-AT-8842 · Zero-Dep requested", assignedDriverId: "", assignedDriver: "", assignedDriverPhone: "", estAmount: 0, notes: "Shared 3 quotes on WhatsApp." },
-      { id: "LD-1001", type: "taxi", status: "New", createdAt: new Date().toISOString(), name: "Harsh Solanki", phone: "9909077889", pickupTime: "09:00", summary: "Airport Drop (Swift Dzire)", detail: "Swift Dzire · 35 km · ₹35/km · Est: ₹1,225", assignedDriverId: "", assignedDriver: "", assignedDriverPhone: "", estAmount: 1225, notes: "" },
-    ],
+    leads: [],
 
-    finance: [
-      { id: "fn1", date: todayIso(), category: "Dzire Earnings", kind: "income", note: "Surat One-Way (Swift Dzire)", amount: 5300 },
-      { id: "fn2", date: todayIso(), category: "Insurance Commission", kind: "income", note: "Zero-Dep Car Renewal", amount: 1850 },
-      { id: "fn3", date: todayIso(), category: "CNG / Fuel", kind: "expense", note: "Dzire CNG Refill", amount: 680 },
-    ],
+    finance: [],
   };
 
   function todayIso() { return new Date().toISOString().split("T")[0]; }
@@ -324,9 +311,58 @@
     return Math.ceil((new Date(dateStr + "T00:00:00") - today) / 86400000);
   }
 
+  function sanitizeUrl(url, fallback = "") {
+    const s = String(url ?? "").trim();
+    if (!s) return fallback;
+    if (/^(https:\/\/|http:\/\/|assets\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,|tel:|mailto:)/i.test(s)) {
+      return s;
+    }
+    return fallback;
+  }
+
+  function validateBackup(parsed) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    if (!parsed.settings || typeof parsed.settings !== "object") return null;
+    if (!Array.isArray(parsed.fleet)) return null;
+    const clean = clone(DEFAULT_DATA);
+    clean.settings = Object.assign(clean.settings, parsed.settings);
+    delete clean.settings.adminPin;
+    if (parsed.pillars && typeof parsed.pillars === "object") {
+      clean.pillars = Object.assign(clean.pillars, parsed.pillars);
+    }
+    if (parsed.media && typeof parsed.media === "object") {
+      Object.keys(clean.media).forEach((k) => {
+        if (parsed.media[k]) clean.media[k] = sanitizeUrl(parsed.media[k], clean.media[k]);
+      });
+    }
+    clean.fleet = parsed.fleet
+      .filter((v) => v && typeof v === "object" && v.id && v.name)
+      .map((v) => ({ ...v, image: sanitizeUrl(v.image, "assets/dzire.jpg") }));
+    if (Array.isArray(parsed.tourPackages)) {
+      clean.tourPackages = parsed.tourPackages
+        .filter((p) => p && typeof p === "object" && p.id && p.title)
+        .map((p) => ({ ...p, image: sanitizeUrl(p.image, "assets/dwarka.jpg") }));
+    }
+    if (Array.isArray(parsed.contacts)) {
+      clean.contacts = parsed.contacts
+        .filter((c) => c && typeof c === "object" && c.name && c.phone)
+        .map((c) => ({ ...c, whatsappUrl: sanitizeUrl(c.whatsappUrl, "") }));
+    }
+    ["drivers", "routes", "promoCodes", "insurancePlans", "policies", "faqs", "testimonials", "leads", "finance"].forEach((k) => {
+      if (Array.isArray(parsed[k])) {
+        clean[k] = parsed[k].filter((item) => item && typeof item === "object");
+      }
+    });
+    return clean;
+  }
+
+  function csvSafe(v) {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
   function toCsv(headers, rows) {
-    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    return [headers.map(cell).join(","), ...rows.map((r) => r.map(cell).join(","))].join("\n");
+    return "\uFEFF" + [headers.map(csvSafe).join(","), ...rows.map((r) => r.map(csvSafe).join(","))].join("\r\n");
   }
   function exportCsv(leads) {
     return toCsv(
@@ -359,6 +395,8 @@
     uid,
     daysUntil,
     escapeHtml,
+    sanitizeUrl,
+    validateBackup,
     exportCsv,
     exportPoliciesCsv,
     exportFinanceCsv,
