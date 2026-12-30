@@ -82,13 +82,18 @@ function applySettings() {
     if (el && src) el.src = resolveMedia(src);
   };
 
-  // Sync ALL editable photos (using transparent dark-footer WebP when default logo is active)
+  // Sync ALL editable photos (swap to crisp white/gold logo in Night Mode & always in dark footer)
   if (media) {
-    setImg("headerLogoImg", media.logo);
+    const mLogo = String(media.logo || "").split("?")[0];
+    const isDefaultLogo = !mLogo || mLogo === "assets/logo.png" || mLogo === "assets/logo.webp" || mLogo === "assets/logo-footer.webp";
+    const isDarkNow = Boolean(window.VidhikaTheme?.isDark?.() || document.body.classList.contains("theme-dark"));
+    if (isDefaultLogo) {
+      setImg("headerLogoImg", isDarkNow ? "assets/logo-footer.webp?v=2" : "assets/logo.webp?v=2");
+    } else {
+      setImg("headerLogoImg", media.logo);
+    }
     const footLogo = document.getElementById("footerLogoImg");
     if (footLogo) {
-      const mLogo = String(media.logo || "").split("?")[0];
-      const isDefaultLogo = !mLogo || mLogo === "assets/logo.png" || mLogo === "assets/logo.webp";
       footLogo.src = isDefaultLogo ? "assets/logo-footer.webp?v=2" : resolveMedia(media.logo);
     }
     setImg("heroBgImg", media.hero);
