@@ -1,0 +1,13 @@
+{
+  "name": "VIDHIKA Insurance | Tour & Travel",
+  "short_name": "VIDHIKA",
+  "description": "Motor Insurance & Official Swift Dzire / Ertiga AC Taxi Service",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#111318",
+  "icons": [
+    { "src": "assets/favicon.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

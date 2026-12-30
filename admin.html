@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIDHIKA Admin Console v2 — Taxi &amp; Insurance Operations</title>
+  <meta name="theme-color" content="#111318" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Demo PIN Gate -->
+  <div class="pin-overlay" id="pinOverlay">
+    <form class="pin-card" id="pinForm">
+      <img id="pinLogoImg" src="assets/logo.png" alt="VIDHIKA Logo" class="pin-logo" />
+      <h1>VIDHIKA Admin Console</h1>
+      <p>Manage bookings, cars, driver dispatch, photos, policy renewals &amp; website content.</p>
+      <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" required />
+      <div class="pin-error" id="pinError"></div>
+      <button type="submit" class="btn btn-gold btn-block">Unlock Console</button>
+      <div class="pin-hint">Demo Preview PIN: <strong>1234</strong> · Local storage preview mode.</div>
+    </form>
+  </div>
+
+  <div class="admin-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img id="sidebarLogoImg" src="assets/logo.png" alt="VIDHIKA" />
+        <div class="sidebar-badge">Operations Console</div>
+      </div>
+
+      <div class="side-group-label">Daily Operations</div>
+      <nav class="side-nav" aria-label="Admin navigation">
+        <button type="button" class="side-link active" data-section="dashboard"><span class="side-label-wrap"><span class="adm-ic ai-amber"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Dashboard</span></span></button>
+        <button type="button" class="side-link" data-section="leads"><span class="side-label-wrap"><span class="adm-ic ai-emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><span>Bookings &amp; Leads</span></span><span class="count-pill" id="navNewCount">0</span></button>
+        <button type="button" class="side-link" data-section="dispatch"><span class="side-label-wrap"><span class="adm-ic ai-sky"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span><span>Cars &amp; Drivers</span></span></button>
+        <button type="button" class="side-link" data-section="policies"><span class="side-label-wrap"><span class="adm-ic ai-violet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Policy Renewals</span></span><span class="count-pill alert" id="navExpCount">0</span></button>
+        <button type="button" class="side-link" data-section="billing"><span class="side-label-wrap"><span class="adm-ic ai-rose"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></span><span>Bill / Duty Slip</span></span></button>
+        <button type="button" class="side-link" data-section="finance"><span class="side-label-wrap"><span class="adm-ic ai-teal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>Income &amp; Expense</span></span></button>
+
+        <div class="side-group-label">Website Content</div>
+        <button type="button" class="side-link" data-section="contacts"><span class="side-label-wrap"><span class="adm-ic ai-green"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Contacts &amp; WhatsApp</span></span></button>
+        <button type="button" class="side-link" data-section="media"><span class="side-label-wrap"><span class="adm-ic ai-indigo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span><span>Photos &amp; Content</span></span></button>
+        <button type="button" class="side-link" data-section="routes"><span class="side-label-wrap"><span class="adm-ic ai-sky"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>Routes &amp; Tours</span></span></button>
+        <button type="button" class="side-link" data-section="promos"><span class="side-label-wrap"><span class="adm-ic ai-amber"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg></span><span>Promo Codes</span></span></button>
+        <button type="button" class="side-link" data-section="insurance"><span class="side-label-wrap"><span class="adm-ic ai-violet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span>Plans &amp; FAQs</span></span></button>
+        <button type="button" class="side-link" data-section="testimonials"><span class="side-label-wrap"><span class="adm-ic ai-gold"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>Reviews</span></span></button>
+        <button type="button" class="side-link" data-section="settings"><span class="side-label-wrap"><span class="adm-ic ai-slate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>Settings &amp; Backup</span></span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn btn-outline btn-sm btn-block" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#fff;">← Live Website</a>
+        <button type="button" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.06);color:#cbd2df;" id="lockAdminBtn">Lock Panel</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="pageTitle">Dashboard</h2>
+          <span id="pageSubtitle">Dzire: ₹20/₹18/₹35/₹45 · Ertiga: ₹22/₹20/₹37/₹47 · Pragnesh Sodhaparmar · +91 7990776976</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="themeToggleBtn">🌙 Dark Mode</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvTopBtn">Export CSV</button>
+          <a href="index.html" class="btn btn-gold btn-sm">Website ↗</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section class="panel active" id="panel-dashboard">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="card adm-rate-card" id="adminRatePreviewCard">
+            <div class="card-header">
+              <div>
+                <h3>Live Fleet Rate Card &amp; Photo Preview</h3>
+                <p>Switch between Swift Dzire &amp; Ertiga MPV to inspect live photos and rates synced to the website.</p>
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" data-goto="dispatch">Edit Cars &amp; Rates →</button>
+            </div>
+            <div class="adm-rv-tabs" id="adminRateTabs"></div>
+            <div class="adm-rt-grid" id="adminRateTiles"></div>
+          </div>
+
+          <div class="dash-two-col">
+            <div class="card">
+              <div class="card-header">
+                <div><h3>Recent Bookings &amp; Quotes</h3><p>Assign drivers or follow up on WhatsApp.</p></div>
+                <button type="button" class="btn btn-outline btn-sm" data-goto="leads">Manage All →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Customer</th><th>Type</th><th>Summary</th><th>Status</th></tr></thead>
+                  <tbody id="recentLeadsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div><h3>Leads Breakdown</h3><p>Service mix &amp; pipeline status.</p></div></div>
+              <div class="donut-wrap" id="serviceDonut"></div>
+              <div class="status-bars" id="statusBars"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><h3>Urgent Policy Renewals (≤ 30 Days)</h3><p>Send WhatsApp reminders before expiry.</p></div>
+              <button type="button" class="btn btn-outline btn-sm" data-goto="policies">All Policies →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Policy Holder</th><th>Vehicle / Cover</th><th>Expiry</th><th>Alert</th><th>Action</th></tr></thead>
+                <tbody id="dashRenewalsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BOOKINGS & LEADS (LIST + KANBAN) -->
+        <section class="panel" id="panel-leads">
+          <div class="card">
+            <div class="card-header">
+              <div><h3>Bookings &amp; Inquiries</h3><p>Assign a driver, share trip slip on WhatsApp, or switch to Kanban view.</p></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <div class="view-toggle">
+                  <button type="button" class="active" data-lead-view="list">List</button>
+                  <button type="button" data-lead-view="kanban">Kanban</button>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" id="addManualLeadBtn">+ Manual Entry</button>
+              </div>
+            </div>
+
+            <div id="manualLeadBox" style="display:none;margin-bottom:14px;padding:14px;border:1px solid #f0dda0;background:var(--gold-soft);border-radius:12px;">
+              <form id="manualLeadForm">
+                <div class="form-grid-3">
+                  <div class="field"><label>Type</label><select id="mlType" class="select"><option value="taxi">Taxi</option><option value="insurance">Insurance</option><option value="contact">Contact</option></select></div>
+                  <div class="field"><label>Name</label><input id="mlName" class="input" required /></div>
+                  <div class="field"><label>Phone</label><input id="mlPhone" class="input" required /></div>
+                  <div class="field full"><label>Summary</label><input id="mlSummary" class="input" required placeholder="e.g. Surat Airport Drop (Swift Dzire)" /></div>
+                  <div class="field full"><label>Details</label><input id="mlDetail" class="input" placeholder="Date, pickup time, vehicle no..." /></div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cancelManualLeadBtn">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="toolbar">
+              <input type="search" id="leadSearch" class="input" placeholder="Search Ref ID, name, phone, route..." />
+              <select id="leadTypeFilter" class="select"><option value="all">All Types</option><option value="taxi">Taxi</option><option value="insurance">Insurance</option><option value="policy_copy">Policy Copy</option><option value="contact">Contact</option></select>
+              <select id="leadStatusFilter" class="select"><option value="all">All Statuses</option><option value="New">New</option><option value="Contacted">Contacted</option><option value="Confirmed">Confirmed</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select>
+            </div>
+
+            <div id="leadsListWrap" class="leads-list"></div>
+            <div id="leadsKanbanWrap" class="kanban-board" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- 3. MY CARS, ADD NEW CAR, OWNER & DRIVERS -->
+        <section class="panel" id="panel-dispatch">
+          <form class="card" id="ownerQuickForm">
+            <div class="card-header">
+              <div><h3>Booking Contacts &amp; Owner Details</h3><p>Updates Website Contact Card, Official Rate Card, Booking Slip &amp; Duty Slip immediately.</p></div>
+              <button type="submit" class="btn btn-gold btn-sm">Save Contacts</button>
+            </div>
+            <div class="form-grid-3">
+              <div class="field"><label for="oqName">Primary Name (Owner)</label><input id="oqName" class="input" required placeholder="Pragnesh Sodhaparmar" /></div>
+              <div class="field"><label for="oqPhone">Primary Phone</label><input id="oqPhone" class="input" required placeholder="+91 7990776976" /></div>
+              <div class="field"><label for="oqRole">Role / Title</label><input id="oqRole" class="input" placeholder="Founder · Booking & Insurance" /></div>
+              <div class="field"><label for="oqSecName">2nd Contact Name (Optional)</label><input id="oqSecName" class="input" placeholder="Optional name" /></div>
+              <div class="field"><label for="oqSecPhone">2nd Contact Phone (Optional)</label><input id="oqSecPhone" class="input" placeholder="Optional phone" /></div>
+            </div>
+          </form>
+
+          <form class="card" id="addCarForm">
+            <div class="card-header">
+              <div><h3>+ Add New Car to Fleet</h3><p>Add Ertiga, Innova, Aura, or any car anytime — it appears live on the website &amp; booking dropdown immediately!</p></div>
+              <button type="submit" class="btn btn-gold btn-sm">+ Add Car</button>
+            </div>
+            <div class="form-grid-3">
+              <div class="field"><label>Car Name</label><input id="ncName" class="input" required placeholder="e.g. Maruti Ertiga" /></div>
+              <div class="field"><label>Short Label</label><input id="ncShort" class="input" required placeholder="e.g. Ertiga MPV" /></div>
+              <div class="field"><label>Category / Type</label><input id="ncType" class="input" placeholder="e.g. Family MPV · 6+1" /></div>
+              <div class="field"><label>Plate No.</label><input id="ncPlate" class="input" placeholder="GJ-01-XX-0000" /></div>
+              <div class="field"><label>Driver Name</label><input id="ncDriver" class="input" placeholder="e.g. Pragnesh Sodhaparmar" /></div>
+              <div class="field"><label>Driver Phone</label><input id="ncDriverPhone" class="input" placeholder="+91 7990776976" /></div>
+              <div class="field"><label>One Way (₹/km)</label><input id="ncOneWay" type="number" class="input" value="20" required /></div>
+              <div class="field"><label>Round Trip (₹/km)</label><input id="ncRound" type="number" class="input" value="18" required /></div>
+              <div class="field"><label>Airport Drop / Pickup (₹/km)</label><input id="ncDrop" type="number" class="input" value="35" placeholder="Drop rate" /></div>
+              <div class="field"><label>Seats</label><input id="ncSeats" class="input" placeholder="6 Passengers" value="6 Passengers" /></div>
+              <div class="field"><label>Fuel</label><input id="ncFuel" class="input" placeholder="CNG / Petrol" value="CNG / Petrol" /></div>
+              <div class="field">
+                <label>Car Photo Preset</label>
+                <select id="ncPhoto" class="select">
+                  <option value="assets/dzire.jpg">Swift Dzire Sedan (3/4 View)</option>
+                  <option value="assets/hero.jpg">Swift Dzire Highway (Golden Hour)</option>
+                  <option value="assets/travel.jpg">Swift Dzire Coastal Highway</option>
+                  <option value="assets/ertiga.jpg">Silver MPV / Ertiga Photo</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Or Upload Own Car Photo from PC / Phone (auto-compressed)</label>
+                <input id="ncPhotoFile" type="file" accept="image/*" class="input" style="padding:5px;" />
+              </div>
+            </div>
+          </form>
+
+          <div class="card">
+            <div class="card-header"><div><h3>Active Fleet Cars &amp; Drivers</h3><p>Edit rates, plate number, assigned driver, hide or delete cars anytime.</p></div></div>
+            <div class="item-grid" id="adminFleetGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h3>Add Driver or Extra Partner Car</h3><p>Available in the Bookings &amp; Duty Slip driver assignment dropdown.</p></div></div>
+            <form id="addDriverForm" class="form-grid-3">
+              <div class="field"><label>Driver Name</label><input id="ndName" class="input" required placeholder="e.g. Maheshbhai" /></div>
+              <div class="field"><label>Mobile / WhatsApp</label><input id="ndPhone" class="input" required placeholder="+91 98..." /></div>
+              <div class="field"><label>Assigned Car</label><input id="ndCar" class="input" required placeholder="Swift Dzire (GJ-01-...)" /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add Driver</button></div>
+            </form>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead><tr><th>Driver</th><th>Phone</th><th>Car</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="driversTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. POLICY EXPIRY TRACKER -->
+        <section class="panel" id="panel-policies">
+          <div class="card">
+            <div class="card-header"><div><h3>Add Customer Policy for Renewal &amp; Verified Download</h3><p>Add customer Mobile or Date of Birth (DOB) so they can verify and download their policy from the website. Optional: upload the actual PDF or image copy.</p></div></div>
+            <form id="addPolicyForm">
+              <div class="form-grid-3">
+                <div class="field"><label>Policy Holder</label><input id="polHolder" class="input" required placeholder="Full name" /></div>
+                <div class="field"><label>Phone / WhatsApp (Verification)</label><input id="polPhone" type="tel" class="input" required placeholder="10-digit mobile" /></div>
+                <div class="field"><label>Date of Birth (Verification)</label><input id="polDob" type="date" class="input" /></div>
+                <div class="field"><label>Vehicle No. / Cover</label><input id="polVeh" class="input" required placeholder="GJ-01-XX-1234" /></div>
+                <div class="field"><label>Insurer</label><input id="polInsurer" class="input" placeholder="HDFC Ergo / ICICI Lombard" /></div>
+                <div class="field"><label>Policy Type</label><input id="polType" class="input" placeholder="Zero-Dep Car / Commercial" /></div>
+                <div class="field"><label>Premium (₹)</label><input id="polPrem" type="number" class="input" value="12000" /></div>
+                <div class="field"><label>Expiry Date</label><input id="polExp" type="date" class="input" required /></div>
+                <div class="field"><label>Claim / Status</label><select id="polClaim" class="select"><option>Active</option><option>Renewal Due</option><option>Claim Open</option><option>Renewed</option></select></div>
+                <div class="field" style="grid-column:span 2;"><label>Attach Policy Copy (PDF / Image — Optional, max ~1.5 MB)</label><input id="polFile" type="file" accept="application/pdf,image/*" class="input" style="padding:7px 10px;" /></div>
+                <div class="field" style="justify-content:end;"><button type="submit" class="btn btn-gold btn-sm">+ Save Policy</button></div>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><h3>All Tracked Policies &amp; Download Access</h3><p>Edit DOB inline, upload/replace a policy PDF or image, and track expiries.</p></div>
+              <button type="button" class="btn btn-outline btn-sm" id="exportPoliciesCsvBtn">Export Policies CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Policy / Holder</th><th>DOB (Verify)</th><th>Vehicle / Cover</th><th>Insurer</th><th>Expiry</th><th>Alert</th><th>Policy Copy</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="policiesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. BILL / DUTY SLIP GENERATOR -->
+        <section class="panel" id="panel-billing">
+          <div class="invoice-grid">
+            <form class="card" id="billForm">
+              <div class="card-header"><div><h3>Generate Bill or Driver Duty Slip</h3><p>Includes Owner name, assigned Driver, Car Plate &amp; Print / WhatsApp sharing.</p></div></div>
+              <div class="form-grid">
+                <div class="field"><label>Document Type</label><select id="bDocType" class="select"><option value="Taxi Trip Bill">Customer Taxi Bill</option><option value="Driver Duty Slip">Driver Duty Slip (Start/End KM)</option><option value="Insurance Quote Summary">Insurance Quote Summary</option></select></div>
+                <div class="field"><label>Date</label><input id="bDate" type="date" class="input" /></div>
+                <div class="field full"><label>Select Driver &amp; Car</label><select id="bDriverSelect" class="select"></select></div>
+                <div class="field"><label>Client Name</label><input id="bClient" class="input" value="Rajesh Patel" /></div>
+                <div class="field"><label>Client Phone</label><input id="bPhone" class="input" value="+91 98250 11223" /></div>
+                <div class="field full"><label>Route / Policy Details</label><input id="bDesc" class="input" value="Ahmedabad → Surat (Maruti Ertiga)" /></div>
+                <div class="field"><label>Total KM / Qty</label><input id="bKm" type="number" class="input" value="265" /></div>
+                <div class="field"><label>Rate (₹/km or base)</label><input id="bRate" type="number" class="input" value="22" /></div>
+                <div class="field"><label>Toll / Parking / Add-on (₹)</label><input id="bExtras" type="number" class="input" value="350" /></div>
+                <div class="field"><label>Driver Allowance / Tax (₹)</label><input id="bAllow" type="number" class="input" value="300" /></div>
+                <div class="field full"><label>Advance Received (₹)</label><input id="bAdv" type="number" class="input" value="1000" /></div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" id="printBillBtn">Print / Save PDF</button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" id="waBillBtn">Send to Client</a>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm" id="waDriverSlipBtn">Send to Driver</a>
+              </div>
+            </form>
+
+            <div class="bill-preview">
+              <div class="bill-bar"></div>
+              <h3>VIDHIKA</h3>
+              <small style="color:#5d626d;">INSURANCE | TOUR &amp; TRAVEL — Two Services, One Trusted Name</small>
+              <pre id="billPreviewText"></pre>
+              <small style="color:#666;">Thank you for choosing VIDHIKA! Keep this slip for your records.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INCOME & EXPENSE TRACKER -->
+        <section class="panel" id="panel-finance">
+          <div class="kpi-grid" id="financeKpis"></div>
+          <div class="card">
+            <div class="card-header"><div><h3>Add Income / Expense Entry</h3><p>Track Dzire/Ertiga earnings, insurance commissions, CNG/fuel &amp; maintenance.</p></div></div>
+            <form id="addFinanceForm" class="form-grid-3">
+              <div class="field"><label>Type</label><select id="fnKind" class="select"><option value="income">Income (+)</option><option value="expense">Expense (-)</option></select></div>
+              <div class="field"><label>Category</label><input id="fnCat" class="input" required placeholder="Dzire Earnings / Ertiga / Commission / CNG" /></div>
+              <div class="field"><label>Amount (₹)</label><input id="fnAmt" type="number" min="1" class="input" required /></div>
+              <div class="field"><label>Date</label><input id="fnDate" type="date" class="input" required /></div>
+              <div class="field"><label>Note</label><input id="fnNote" class="input" placeholder="e.g. Dzire Airport Drop" /></div>
+              <div class="field" style="justify-content:end;"><button type="submit" class="btn btn-gold btn-sm">+ Log Entry</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><h3>Cashbook Ledger</h3></div>
+              <button type="button" class="btn btn-outline btn-sm" id="exportFinanceCsvBtn">Export Cashbook CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody id="financeTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6B. PHOTOS & CONTENT EDITOR (ALL PHOTOS & PILLAR TEXT) -->
+        <section class="panel" id="panel-media">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>All Website Photos &amp; Logo Manager</h3>
+                <p>Upload any photo directly from your PC/Phone (or paste an image URL) — updates the website immediately! Auto-compressed to fit browser storage.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="resetMediaBtn">Reset Default Photos</button>
+            </div>
+            <div class="item-grid" id="mediaEditorGrid"></div>
+          </div>
+
+          <form class="card" id="pillarsForm">
+            <div class="card-header">
+              <div><h3>Edit Service Cards (Insurance &amp; Tour/Travel)</h3><p>Edit headings, descriptions, and bullet points (one bullet per line).</p></div>
+              <button type="submit" class="btn btn-gold btn-sm">Save Service Text</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Insurance Card Badge</label><input id="plInsBadge" class="input" /></div>
+              <div class="field"><label>Tour &amp; Travel Card Badge</label><input id="plTrvBadge" class="input" /></div>
+              <div class="field"><label>Insurance Heading</label><input id="plInsTitle" class="input" /></div>
+              <div class="field"><label>Tour &amp; Travel Heading</label><input id="plTrvTitle" class="input" /></div>
+              <div class="field"><label>Insurance Description</label><textarea id="plInsDesc" class="textarea" rows="2"></textarea></div>
+              <div class="field"><label>Tour &amp; Travel Description</label><textarea id="plTrvDesc" class="textarea" rows="2"></textarea></div>
+              <div class="field"><label>Insurance Bullets (one per line)</label><textarea id="plInsBullets" class="textarea" rows="4"></textarea></div>
+              <div class="field"><label>Tour &amp; Travel Bullets (one per line)</label><textarea id="plTrvBullets" class="textarea" rows="4"></textarea></div>
+            </div>
+            <div style="margin-top:12px;"><button type="submit" class="btn btn-gold btn-sm">Save Service Text</button></div>
+          </form>
+        </section>
+
+        <!-- 7. ROUTES & TOUR PACKAGES -->
+        <section class="panel" id="panel-routes">
+          <div class="card">
+            <div class="card-header"><div><h3>Outstation Route Fare Table</h3></div></div>
+            <form id="addRouteForm" class="form-grid-3" style="margin-bottom:14px;">
+              <div class="field"><label>From</label><input id="nrFrom" class="input" required placeholder="Ahmedabad" /></div>
+              <div class="field"><label>To</label><input id="nrTo" class="input" required placeholder="Bhavnagar" /></div>
+              <div class="field"><label>Distance (km)</label><input id="nrKm" type="number" min="5" class="input" required value="175" /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add Route</button></div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Route</th><th>From</th><th>To</th><th>Distance</th><th>Action</th></tr></thead>
+                <tbody id="adminRoutesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h3>Holiday Tour Packages</h3><p>Add new Gujarat / outstation tours, edit details, or upload custom photos live.</p></div></div>
+            <form id="addPkgForm" class="form-grid-3" style="margin-bottom:16px;">
+              <div class="field"><label>Package Title</label><input id="tkTitle" class="input" required placeholder="Kutch Rann Utsav" /></div>
+              <div class="field"><label>Duration</label><input id="tkDur" class="input" required placeholder="3 Days / 2 Nights" /></div>
+              <div class="field"><label>Starting Price (₹)</label><input id="tkPrice" type="number" class="input" required value="14500" /></div>
+              <div class="field"><label>Route</label><input id="tkRoute" class="input" required placeholder="Ahmedabad → Bhuj → White Rann" /></div>
+              <div class="field"><label>Vehicle</label><input id="tkVehicle" class="input" value="Swift Dzire AC" placeholder="Swift Dzire AC" /></div>
+              <div class="field"><label>Preset Photo</label>
+                <select id="tkPhoto" class="select">
+                  <option value="assets/dwarka.jpg">Dwarka / Somnath Temple</option>
+                  <option value="assets/statue_unity.jpg">Statue of Unity (Ekta Nagar)</option>
+                  <option value="assets/udaipur.jpg">Udaipur / Mount Abu Lake</option>
+                  <option value="assets/travel.jpg">Swift Dzire Coastal Highway</option>
+                  <option value="assets/dzire.jpg">Swift Dzire Sedan</option>
+                </select>
+              </div>
+              <div class="field"><label>Or Upload Photo</label><input id="tkPhotoFile" type="file" accept="image/*" class="input" style="padding:7px 10px;" /></div>
+              <div class="field"><label>Or Image URL (Optional)</label><input id="tkPhotoUrl" class="input" placeholder="https://..." /></div>
+              <div class="field"><label>Highlights</label><input id="tkHigh" class="input" required placeholder="Clean AC cab, darshan & flexible stops" /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add Tour Package</button></div>
+            </form>
+            <div class="item-grid" id="adminPackagesGrid"></div>
+          </div>
+        </section>
+
+        <!-- 8. PROMO CODES -->
+        <section class="panel" id="panel-promos">
+          <div class="card">
+            <div class="card-header"><div><h3>Promo / Coupon Codes</h3><p>Active codes work live in the website's Taxi fare calculator.</p></div></div>
+            <form id="addPromoForm" class="form-grid-3" style="margin-bottom:14px;">
+              <div class="field"><label>Code</label><input id="pcCode" class="input" required placeholder="DIWALI15" style="text-transform:uppercase;" /></div>
+              <div class="field"><label>Discount Type</label><select id="pcType" class="select"><option value="percent">Percent (%)</option><option value="flat">Flat (₹)</option></select></div>
+              <div class="field"><label>Value</label><input id="pcVal" type="number" min="1" class="input" required value="10" /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Create Promo Code</button></div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="promosTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. INSURANCE PLANS & FAQS -->
+        <section class="panel" id="panel-insurance">
+          <div class="card">
+            <div class="card-header"><div><h3>Insurance Plans</h3><p>Edit, hide, or add policy cards.</p></div></div>
+            <form id="addPlanForm" class="form-grid-3" style="margin-bottom:14px;">
+              <div class="field"><label>Title</label><input id="npTitle" class="input" required /></div>
+              <div class="field"><label>Category</label><select id="npCategory" class="select"><option value="motor">Motor &amp; Taxi</option><option value="support">Renewals &amp; Claims</option></select></div>
+              <div class="field"><label>Description</label><input id="npDesc" class="input" required /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add Plan</button></div>
+            </form>
+            <div class="item-grid" id="adminPlansGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h3>Website FAQs</h3></div></div>
+            <form id="addFaqForm" class="form-grid" style="margin-bottom:14px;">
+              <div class="field"><label>Question</label><input id="fqQ" class="input" required /></div>
+              <div class="field"><label>Answer</label><input id="fqA" class="input" required /></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add FAQ</button></div>
+            </form>
+            <div id="adminFaqList" style="display:grid;gap:8px;"></div>
+          </div>
+        </section>
+
+        <!-- 10. TESTIMONIALS -->
+        <section class="panel" id="panel-testimonials">
+          <div class="card">
+            <div class="card-header"><div><h3>Customer Reviews</h3></div></div>
+            <form id="addReviewForm" class="form-grid-3" style="margin-bottom:14px;">
+              <div class="field"><label>Name</label><input id="ntName" class="input" required /></div>
+              <div class="field"><label>Role / Service</label><input id="ntRole" class="input" required /></div>
+              <div class="field"><label>Stars</label><select id="ntRating" class="select"><option value="5">5 Stars</option><option value="4">4 Stars</option></select></div>
+              <div class="field full"><label>Quote</label><textarea id="ntQuote" class="textarea" rows="2" required></textarea></div>
+              <div class="field full"><button type="submit" class="btn btn-gold btn-sm">+ Add Review</button></div>
+            </form>
+            <div class="item-grid" id="adminReviewsGrid"></div>
+          </div>
+        </section>
+
+        <!-- 11. DYNAMIC CONTACTS & WHATSAPP MANAGER -->
+        <section class="panel" id="panel-contacts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>+ Add Contact / Phone / WhatsApp</h3>
+                <p>Add multiple contact numbers anytime. Visible contacts appear live in the website's Contact section, navbar WhatsApp button, footer, and rate card.</p>
+              </div>
+            </div>
+            <form id="addContactForm" class="form-grid-3">
+              <div class="field"><label>Full Name</label><input id="ctName" class="input" required placeholder="e.g. Pragnesh Sodhaparmar" /></div>
+              <div class="field"><label>Role / Label</label><input id="ctRole" class="input" placeholder="e.g. Booking & Insurance Advisory" /></div>
+              <div class="field"><label>Phone Number</label><input id="ctPhone" type="tel" class="input" required placeholder="+91 7990776976" /></div>
+              <div class="field" style="grid-column: span 2;"><label>WhatsApp Link (Optional — auto-built from phone if blank)</label><input id="ctWaUrl" class="input" placeholder="https://wa.me/917990776976" /></div>
+              <div class="field" style="justify-content:end;gap:8px;">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+                  <input type="checkbox" id="ctPrimary" /> Set as Primary
+                </label>
+                <button type="submit" class="btn btn-gold btn-sm">+ Add Contact</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Live Website Contacts</h3>
+                <p>Edit names, numbers, or WhatsApp links; hide/show without deleting; or switch which contact is Primary.</p>
+              </div>
+            </div>
+            <div class="item-grid" id="adminContactsGrid"></div>
+          </div>
+        </section>
+
+        <!-- 12. SITE SETTINGS & BACKUP -->
+        <section class="panel" id="panel-settings">
+          <form class="card" id="settingsForm">
+            <div class="card-header"><div><h3>Website Settings &amp; Fare Rules</h3><p>Updates EN/ગુજ hero copy, email, address, driver allowance &amp; fare rules. Manage multiple phone/WhatsApp contacts in <strong>Contacts &amp; WhatsApp</strong>.</p></div><button type="submit" class="btn btn-gold btn-sm">Save All</button></div>
+            <div class="form-grid">
+              <div class="field full"><label>Top Announcement Bar (blank = hidden)</label><input id="stNotice" class="input" placeholder="e.g. Use code VIDHIKA10 for 10% off base fare!" /></div>
+              <div class="field"><label>Primary Owner Name (Fallback)</label><input id="stOwnerName" class="input" placeholder="Pragnesh Sodhaparmar" /></div>
+              <div class="field"><label>Primary Phone (Fallback)</label><input id="stOwnerPhone" class="input" placeholder="+91 7990776976" /></div>
+              <div class="field full"><label>Owner Role / Title</label><input id="stOwnerRole" class="input" placeholder="Founder · Booking & Insurance Advisory" /></div>
+              <div class="field"><label>Display Phone</label><input id="stPhone" class="input" /></div>
+              <div class="field"><label>WhatsApp Number (digits only)</label><input id="stWhatsapp" class="input" /></div>
+              <div class="field"><label>Email</label><input id="stEmail" class="input" /></div>
+              <div class="field"><label>Hours</label><input id="stHours" class="input" /></div>
+              <div class="field full"><label>Office Address</label><input id="stAddress" class="input" /></div>
+              <div class="field"><label>Driver Allowance (₹/day)</label><input id="stAllow" type="number" class="input" /></div>
+              <div class="field"><label>Min KM / Day (Multi-Day &amp; Round Trip)</label><input id="stMinKm" type="number" class="input" /></div>
+              <div class="field"><label>One Way Rate (₹/km)</label><input id="stRateOne" type="number" class="input" /></div>
+              <div class="field"><label>Round Trip Rate (₹/km)</label><input id="stRateRound" type="number" class="input" /></div>
+              <div class="field"><label>Airport Drop Rate (₹/km)</label><input id="stRateDrop" type="number" class="input" /></div>
+              <div class="field"><label>Airport Pickup Rate (₹/km)</label><input id="stRatePick" type="number" class="input" /></div>
+              <div class="field"><label>Night Charge Extra (₹/km)</label><input id="stRateNight" type="number" class="input" /></div>
+              <div class="field" style="justify-content:end;"><button type="button" class="btn btn-outline btn-sm" data-goto="contacts">📞 Manage All Contacts →</button></div>
+              <div class="field"><label>Gujarati Motto</label><input id="stMotto" class="input" /></div>
+              <div class="field"><label>Hero Title (EN)</label><input id="stTitleEn" class="input" /></div>
+              <div class="field"><label>Hero Title (ગુજ)</label><input id="stTitleGu" class="input" /></div>
+              <div class="field"><label>Hero Description (EN)</label><textarea id="stDescEn" class="textarea" rows="2"></textarea></div>
+              <div class="field"><label>Hero Description (ગુજ)</label><textarea id="stDescGu" class="textarea" rows="2"></textarea></div>
+              <div class="field"><label>Footer Copyright</label><input id="stFooter" class="input" /></div>
+              <div class="field"><label>Admin Demo PIN</label><input id="stPin" class="input" maxlength="8" /></div>
+            </div>
+            <div style="margin-top:14px;"><button type="submit" class="btn btn-gold">Save All Settings</button></div>
+          </form>
+
+          <div class="card">
+            <div class="card-header"><div><h3>Backup &amp; Restore</h3></div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-dark btn-sm" id="exportJsonBtn">Export JSON Backup</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="importJsonInput" accept="application/json" style="display:none;" /></label>
+              <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Demo Data</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mob-admin-nav" aria-label="Mobile admin navigation">
+    <button type="button" class="active" data-section="dashboard"><span class="adm-ic ai-amber"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Home</span></button>
+    <button type="button" data-section="leads"><span class="adm-ic ai-emerald"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><span>Leads</span></button>
+    <button type="button" data-section="dispatch"><span class="adm-ic ai-sky"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span><span>Cars</span></button>
+    <button type="button" data-section="policies"><span class="adm-ic ai-violet"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Renew</span></button>
+    <button type="button" data-section="billing"><span class="adm-ic ai-rose"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></span><span>Bill</span></button>
+  </nav>
+
+  <div class="toast" id="toast">Saved!</div>
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
