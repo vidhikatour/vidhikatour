@@ -648,7 +648,7 @@ function renderFleet() {
             <div><span>Seating</span><strong>${esc(v.seats)}</strong></div>
             <div><span>Luggage &amp; Fuel</span><strong>${esc(v.luggage)} · ${esc(v.fuel || "CNG/Petrol")}</strong></div>
           </div>
-          ${v.driverName ? `<div class="driver-chip"><span>🧑‍✈️ Driver: <strong>${esc(v.driverName)}</strong></span><span>${esc(v.driverPhone || "")}</span></div>` : ""}
+          ${v.driverName ? `<div class="driver-chip"><span class="driver-label">🧑‍✈️ Driver: <strong>${esc(v.driverName)}</strong></span>${v.driverPhone ? `<span class="driver-sep" aria-hidden="true">·</span><a href="${esc(telHref(v.driverPhone))}" class="driver-phone-link">${esc(v.driverPhone)}</a>` : ""}</div>` : ""}
           <button type="button" class="btn btn-gold btn-block" data-book-vehicle="${esc(v.id)}">Book ${esc(v.shortLabel || v.name)}</button>
         </div>
       </article>`;
@@ -1347,14 +1347,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // Compact single-row mobile header drawer toggle
   const mobBtn = document.getElementById("mobileMenuBtn");
   const mobNav = document.getElementById("mobileNav");
+  const siteHeader = document.querySelector(".site-header");
+  const syncMobNavTop = () => {
+    if (!mobNav || !mobNav.classList.contains("open")) return;
+    const hBottom = siteHeader ? Math.round(siteHeader.getBoundingClientRect().bottom) : 66;
+    mobNav.style.top = `${Math.max(0, hBottom)}px`;
+  };
   const setMobOpen = (open) => {
     if (!mobBtn || !mobNav) return;
     mobNav.classList.toggle("open", open);
     mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
     mobNav.hidden = !open;
+    if (open) syncMobNavTop();
   };
   mobBtn?.addEventListener("click", () => setMobOpen(!mobNav.classList.contains("open")));
   mobNav?.querySelectorAll("a, button").forEach((el) => el.addEventListener("click", () => setMobOpen(false)));
+  window.addEventListener("scroll", syncMobNavTop, { passive: true });
+  window.addEventListener("resize", syncMobNavTop, { passive: true });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       setMobOpen(false);
