@@ -392,9 +392,17 @@
       "For your privacy, bookings are kept private on our Admin desk. Call or WhatsApp":
         "તમારી ગોપનીયતા માટે બુકિંગ વિગતો અમારા Admin ડેસ્ક પર ખાનગી રાખવામાં આવે છે. કૉલ અથવા WhatsApp કરો:",
       "with your Reference ID for live updates.": "તમારા Reference ID સાથે લાઇવ અપડેટ માટે.",
-      "Gujarat, India (Update address in Admin)": "ગુજરાત, ભારત (Admin માં સરનામું અપડેટ કરો)",
       "Gujarat, India": "ગુજરાત, ભારત",
       "Driver:": "ડ્રાઇવર:",
+      "🧑‍✈️ Driver:": "🧑‍✈️ ડ્રાઇવર:",
+      "Swipe →": "સ્વાઇપ કરો →",
+      "Skip to main content": "મુખ્ય સામગ્રી પર જાઓ",
+      "Menu": "મેનૂ",
+      "Car Insurance": "કાર વીમો",
+      "Bike Insurance": "બાઇક વીમો",
+      "Commercial Taxi Policy": "કોમર્શિયલ ટેક્સી પોલિસી",
+      "Claim Assistance": "ક્લેમ સહાય",
+      "Invalid or expired promo code.": "પ્રોમો કોડ ખોટો અથવા પૂરો થઈ ગયો છે.",
       "Two Services, One Trusted Name — સુરક્ષિત • આરામદાયક • વિશ્વાસપાત્ર": "બે સેવાઓ, એક વિશ્વસનીય નામ — સુરક્ષિત • આરામદાયક • વિશ્વાસપાત્ર",
       "Two Services, One Trusted Name —": "બે સેવાઓ, એક વિશ્વસનીય નામ —",
       "Two Services, One Trusted Name": "બે સેવાઓ, એક વિશ્વસનીય નામ",
@@ -403,6 +411,13 @@
     };
     if (EXTRA[t]) return EXTRA[t];
 
+    if ((m = t.match(/^✓\s*Copied\s+(.+)$/))) return `✓ કૉપિ થયું: ${m[1]}`;
+    if ((m = t.match(/^Copied\s+(.+)$/))) return `કૉપિ થયું: ${m[1]}`;
+    if ((m = t.match(/^Applied\s+(\S+)\s+\((\d+% off)\)!$/))) return `${m[1]} લાગુ થયું (${m[2].replace("off", "છૂટ")})!`;
+    if ((m = t.match(/^Applied\s+(\S+)\s+\((₹\d+ off)\)!$/))) return `${m[1]} લાગુ થયું (${m[2].replace("off", "છૂટ")})!`;
+    if ((m = t.match(/^(\d+)d\s*×\s*(\d+)\s*km\/d\s*\((\d+)\s*km\)\s*·\s*₹(\d+)\/km$/))) {
+      return `${m[1]} દિવસ × ${m[2]} km/દિવસ (${m[3]} km) · ₹${m[4]}/km`;
+    }
     if ((m = t.match(/^Talk Directly to (.+)$/))) return `સીધા ${m[1]} સાથે વાત કરો`;
     if ((m = t.match(/^Book (.+)$/))) return `${m[1]} બુક કરો`;
     if ((m = t.match(/^(.+?) · (\d+(?:–\d+)?) Passengers$/))) return `${m[1]} · ${m[2]} મુસાફરો`;
@@ -440,23 +455,29 @@
     if ((m = t.match(/^Applicable rate \+ ₹(\d+)\/km extra$/))) return `લાગુ ભાવ + ₹${m[1]}/km વધારાના`;
     if ((m = t.match(/^\((24\/7 Booking & Enquiry)\)$/))) return `(24/7 બુકિંગ અને પૂછપરછ)`;
     if ((m = t.match(/^WhatsApp & Call: (.+?) · (.+)$/))) return `WhatsApp અને કૉલ: ${m[1]} · ${m[2]}`;
+    if ((m = t.match(/^🧑‍✈️\s*Driver:\s*(.+)$/))) return `🧑‍✈️ ડ્રાઇવર: ${m[1]}`;
     if ((m = t.match(/^Driver: (.+)$/))) return `ડ્રાઇવર: ${m[1]}`;
     if ((m = t.match(/^Local package · toll, parking & waiting extra\.$/))) return `લોકલ પેકેજ · ટોલ, પાર્કિંગ અને વેઇટિંગ અલગથી.`;
-    if (/(toll & parking extra|toll, parking|driver allowance extra|billing km|min \d+ km)/i.test(t)) {
+    if (/(toll & parking extra|toll, parking|driver allowance extra|billing km|min \d+ km|Promo\s+\S+:)/i.test(t)) {
       return t
         .replace(/One Way:/g, "વન વે:")
         .replace(/Round Trip:/g, "રાઉન્ડ ટ્રીપ:")
+        .replace(/Multi-Day:/g, "મલ્ટી-ડે:")
         .replace(/Multi-Day Tour:/g, "મલ્ટી-ડે ટૂર:")
         .replace(/Airport Drop:/g, "એરપોર્ટ ડ્રોપ:")
         .replace(/Airport Pickup:/g, "એરપોર્ટ પિકઅપ:")
         .replace(/Local package/g, "લોકલ પેકેજ")
+        .replace(/Promo\s+(\S+):\s*-₹([\d,]+)\./g, "પ્રોમો $1: -₹$2.")
+        .replace(/allowance\/toll extra\./gi, "ભથ્થું અને ટોલ અલગથી.")
         .replace(/toll, parking, waiting & driver allowance extra\./gi, "ટોલ, પાર્કિંગ, વેઇટિંગ અને ડ્રાઇવર ભથ્થું અલગથી.")
         .replace(/toll, parking & waiting extra\./gi, "ટોલ, પાર્કિંગ અને વેઇટિંગ અલગથી.")
         .replace(/toll & parking extra\./gi, "ટોલ અને પાર્કિંગ અલગથી.")
         .replace(/driver allowance/gi, "ડ્રાઇવર ભથ્થું")
         .replace(/extra/gi, "અલગથી")
+        .replace(/(\d+)d\b/g, "$1 દિવસ")
         .replace(/days?/gi, "દિવસ")
         .replace(/min /gi, "ઓછામાં ઓછા ")
+        .replace(/km\/d\b/gi, "km/દિવસ")
         .replace(/km\/day/gi, "km/દિવસ");
     }
     if ((m = t.match(/^(\d+) km$/))) return `${m[1]} km`;
@@ -475,8 +496,8 @@
         }
         // Skip lang switcher buttons so EN / ગુજ labels never alter
         if (parent.closest(".lang-toggle")) return NodeFilter.FILTER_REJECT;
-        // Skip brand slogan & explicit data-i18n hero fields managed by settings
-        if (parent.matches('[data-i18n="heroTagline"],[data-i18n="heroTitle"],[data-i18n="heroDesc"]')) return NodeFilter.FILTER_REJECT;
+        // Skip brand slogan & explicit data-i18n hero/fleet fields managed by settings
+        if (parent.matches('[data-i18n="heroTagline"],[data-i18n="heroTitle"],[data-i18n="heroDesc"],[data-i18n="fleetTitle"]')) return NodeFilter.FILTER_REJECT;
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },

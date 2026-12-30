@@ -138,7 +138,7 @@ function collectMediaKeys(obj, set = new Set()) {
 function hydrateMediaRefs(obj, map) {
   if (typeof obj === "string" && obj.startsWith(MEDIA_REF_PREFIX)) {
     const key = obj.slice(MEDIA_REF_PREFIX.length);
-    return map[key] || "assets/dzire.jpg";
+    return map[key] || "assets/dzire.webp?v=2";
   }
   if (Array.isArray(obj)) return obj.map((x) => hydrateMediaRefs(x, map));
   if (obj && typeof obj === "object") {

@@ -9,10 +9,10 @@
 
   const DEFAULT_DATA = {
     media: {
-      logo: "assets/logo.png",
-      hero: "assets/hero.jpg",
-      insurance: "assets/insurance.jpg",
-      travel: "assets/travel.jpg",
+      logo: "assets/logo.webp?v=2",
+      hero: "assets/hero.webp?v=2",
+      insurance: "assets/insurance.webp?v=2",
+      travel: "assets/travel.webp?v=2",
     },
 
     settings: {
@@ -34,7 +34,7 @@
       phoneDisplay: "+91 7990776975 (Pragnesh Sodhaparmar)",
       whatsappNumber: "917990776975",
       email: "info@vidhikaservices.com",
-      address: "Gujarat, India (Update address in Admin)",
+      address: "Gujarat, India",
       instagramUrl: "https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg==",
       mapUrl: "https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6",
       hours: "24/7 Booking & Enquiry",
@@ -79,7 +79,7 @@
         name: "Maruti Swift Dzire",
         shortLabel: "Swift Dzire",
         models: "Clean Pearl-White AC Sedan",
-        image: "assets/dzire.jpg",
+        image: "assets/dzire.webp?v=2",
         rate: 20,
         rateRoundTrip: 18,
         rateAirportDrop: 35,
@@ -89,7 +89,7 @@
         luggage: "2–3 Bags",
         ac: "Chilled AC",
         bestFor: "One-Way, Round Trip & Airport",
-        plateNo: "GJ-XX-XX-XXXX",
+        plateNo: "",
         fuel: "CNG / Petrol",
         driverName: "Pragnesh Sodhaparmar",
         driverPhone: "+91 7990776975",
@@ -101,7 +101,7 @@
         name: "Maruti Ertiga",
         shortLabel: "Ertiga MPV",
         models: "Spacious 7-Seater Family AC MPV",
-        image: "assets/ertiga.jpg",
+        image: "assets/ertiga.webp?v=2",
         rate: 22,
         rateRoundTrip: 20,
         rateAirportDrop: 37,
@@ -111,7 +111,7 @@
         luggage: "4–5 Bags",
         ac: "Rear AC Vents",
         bestFor: "Family Tours, Groups & Airport",
-        plateNo: "GJ-XX-XX-XXXX",
+        plateNo: "",
         fuel: "CNG / Petrol",
         driverName: "Pragnesh Sodhaparmar",
         driverPhone: "+91 7990776975",
@@ -146,9 +146,9 @@
     ],
 
     tourPackages: [
-      { id: "tp1", title: "Dwarka & Somnath Darshan", duration: "3 Days / 2 Nights", route: "Dwarka → Porbandar → Somnath", vehicle: "Swift Dzire AC", startPrice: 12500, image: "assets/dwarka.jpg", highlights: "Temple darshan, beach visit, clean AC cab, flexible pickup time.", active: true },
-      { id: "tp2", title: "Statue of Unity Day Trip", duration: "1 Day Return", route: "Pickup → Ekta Nagar → Return", vehicle: "Swift Dzire AC", startPrice: 4200, image: "assets/statue_unity.jpg", highlights: "Morning pickup, viewing gallery drop, evening light show wait.", active: true },
-      { id: "tp3", title: "Udaipur & Mount Abu", duration: "3 Days / 2 Nights", route: "Mount Abu → Udaipur Lakes", vehicle: "Swift Dzire AC", startPrice: 11200, image: "assets/udaipur.jpg", highlights: "Hill station sightseeing, lake palaces, polite highway driver.", active: true },
+      { id: "tp1", title: "Dwarka & Somnath Darshan", duration: "3 Days / 2 Nights", route: "Dwarka → Porbandar → Somnath", vehicle: "Swift Dzire AC", startPrice: 16200, image: "assets/dwarka.webp?v=2", highlights: "Temple darshan, beach visit, clean AC cab, flexible pickup time.", active: true },
+      { id: "tp2", title: "Statue of Unity Day Trip", duration: "1 Day Return", route: "Pickup → Ekta Nagar → Return", vehicle: "Swift Dzire AC", startPrice: 5400, image: "assets/statue_unity.webp?v=2", highlights: "Morning pickup, viewing gallery drop, evening light show wait.", active: true },
+      { id: "tp3", title: "Udaipur & Mount Abu", duration: "3 Days / 2 Nights", route: "Mount Abu → Udaipur Lakes", vehicle: "Swift Dzire AC", startPrice: 16200, image: "assets/udaipur.webp?v=2", highlights: "Hill station sightseeing, lake palaces, polite highway driver.", active: true },
     ],
 
     promoCodes: [
@@ -322,6 +322,38 @@
     return fallback;
   }
 
+  const WEBP_MAP = {
+    "assets/logo.png": "assets/logo.webp?v=2",
+    "assets/hero.jpg": "assets/hero.webp?v=2",
+    "assets/travel.jpg": "assets/travel.webp?v=2",
+    "assets/insurance.jpg": "assets/insurance.webp?v=2",
+    "assets/dzire.jpg": "assets/dzire.webp?v=2",
+    "assets/ertiga.jpg": "assets/ertiga.webp?v=2",
+    "assets/dwarka.jpg": "assets/dwarka.webp?v=2",
+    "assets/statue_unity.jpg": "assets/statue_unity.webp?v=2",
+    "assets/udaipur.jpg": "assets/udaipur.webp?v=2",
+  };
+  function toWebpAsset(src) {
+    const s = String(src ?? "").trim();
+    if (!s) return "";
+    const base = s.split("?")[0];
+    if (WEBP_MAP[base]) return WEBP_MAP[base];
+    if (/^assets\/(logo|logo-footer|hero|travel|insurance|dzire|ertiga|dwarka|statue_unity|udaipur)\.webp$/i.test(base)) {
+      return `${base}?v=2`;
+    }
+    return s;
+  }
+  function cleanPlateNo(p) {
+    const s = String(p ?? "").trim();
+    if (!s || /XX/i.test(s) || /^GJ PASSING$/i.test(s)) return "";
+    return s;
+  }
+  function cleanAddress(a) {
+    const s = String(a ?? "").trim();
+    if (!s || /update address in admin/i.test(s)) return "Gujarat, India";
+    return s;
+  }
+
   function validateBackup(parsed) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     if (!parsed.settings || typeof parsed.settings !== "object") return null;
@@ -329,6 +361,7 @@
     const clean = clone(DEFAULT_DATA);
     clean.settings = Object.assign(clean.settings, parsed.settings);
     delete clean.settings.adminPin;
+    clean.settings.address = cleanAddress(clean.settings.address);
     clean.settings.instagramUrl = sanitizeUrl(clean.settings.instagramUrl, DEFAULT_DATA.settings.instagramUrl);
     clean.settings.mapUrl = sanitizeUrl(clean.settings.mapUrl, DEFAULT_DATA.settings.mapUrl);
     if (parsed.pillars && typeof parsed.pillars === "object") {
@@ -336,16 +369,16 @@
     }
     if (parsed.media && typeof parsed.media === "object") {
       Object.keys(clean.media).forEach((k) => {
-        if (parsed.media[k]) clean.media[k] = sanitizeUrl(parsed.media[k], clean.media[k]);
+        if (parsed.media[k]) clean.media[k] = sanitizeUrl(toWebpAsset(parsed.media[k]), clean.media[k]);
       });
     }
     clean.fleet = parsed.fleet
       .filter((v) => v && typeof v === "object" && v.id && v.name)
-      .map((v) => ({ ...v, image: sanitizeUrl(v.image, "assets/dzire.jpg") }));
+      .map((v) => ({ ...v, plateNo: cleanPlateNo(v.plateNo), image: sanitizeUrl(toWebpAsset(v.image), "assets/dzire.webp?v=2") }));
     if (Array.isArray(parsed.tourPackages)) {
       clean.tourPackages = parsed.tourPackages
         .filter((p) => p && typeof p === "object" && p.id && p.title)
-        .map((p) => ({ ...p, image: sanitizeUrl(p.image, "assets/dwarka.jpg") }));
+        .map((p) => ({ ...p, image: sanitizeUrl(toWebpAsset(p.image), "assets/dwarka.webp?v=2") }));
     }
     if (Array.isArray(parsed.contacts)) {
       clean.contacts = parsed.contacts
@@ -400,6 +433,9 @@
     daysUntil,
     escapeHtml,
     sanitizeUrl,
+    toWebpAsset,
+    cleanPlateNo,
+    cleanAddress,
     validateBackup,
     exportCsv,
     exportPoliciesCsv,

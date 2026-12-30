@@ -39,7 +39,7 @@ const STATIC_I18N = {
     metricCab: "Direct Booking",
     tabTaxi: "Book a Taxi",
     tabIns: "Insurance Quote",
-    fleetTitle: "VIDHIKA Tour & Travel — Fleet & Rates",
+    fleetTitle: "Transparent Per-KM Taxi Rates",
   },
   gu: {
     navServices: "સેવા",
@@ -57,7 +57,7 @@ const STATIC_I18N = {
     metricCab: "સીધો સંપર્ક",
     tabTaxi: "ટેક્સી બુકિંગ",
     tabIns: "વીમા કોટ",
-    fleetTitle: "VIDHIKA ટૂર & ટ્રાવેલ — ગાડી અને સત્તાવાર ભાવ",
+    fleetTitle: "સ્પષ્ટ અને પારદર્શક પ્રતિ-KM ટેક્સી ભાવ",
   },
 };
 
@@ -79,13 +79,18 @@ function applySettings() {
   };
   const setImg = (id, src) => {
     const el = document.getElementById(id);
-    if (el && src) el.src = src;
+    if (el && src) el.src = resolveMedia(src);
   };
 
-  // Sync ALL editable photos
+  // Sync ALL editable photos (using transparent dark-footer WebP when default logo is active)
   if (media) {
     setImg("headerLogoImg", media.logo);
-    setImg("footerLogoImg", media.logo);
+    const footLogo = document.getElementById("footerLogoImg");
+    if (footLogo) {
+      const mLogo = String(media.logo || "").split("?")[0];
+      const isDefaultLogo = !mLogo || mLogo === "assets/logo.png" || mLogo === "assets/logo.webp";
+      footLogo.src = isDefaultLogo ? "assets/logo-footer.webp?v=2" : resolveMedia(media.logo);
+    }
     setImg("heroBgImg", media.hero);
     setImg("insPillarImg", media.insurance);
     setImg("trvPillarImg", media.travel);
@@ -113,8 +118,12 @@ function applySettings() {
   setText('[data-i18n="heroTagline"]', isGu ? settings.taglineGu : settings.taglineEn);
   setText('[data-i18n="heroTitle"]', isGu ? settings.heroTitleGu : settings.heroTitleEn);
   setText('[data-i18n="heroDesc"]', isGu ? settings.heroDescGu : settings.heroDescEn);
+  setText('[data-i18n="fleetTitle"]', STATIC_I18N[currentLang].fleetTitle);
   setText("#contactEmailText", settings.email);
-  setText("#contactAddressText", settings.address);
+  const emailLink = document.getElementById("contactEmailMailto");
+  if (emailLink && settings.email) emailLink.href = `mailto:${settings.email}`;
+  const cleanAddr = window.VidhikaStore.cleanAddress ? window.VidhikaStore.cleanAddress(settings.address) : settings.address;
+  setText("#contactAddressText", cleanAddr);
   setText("#contactHoursText", settings.hours ? ` (${settings.hours})` : "");
   setText("#footerNoteText", settings.footerNote);
   const safeMapUrl = window.VidhikaStore.sanitizeUrl(settings.mapUrl, "https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6");
@@ -197,8 +206,12 @@ function applySettings() {
   const footList = document.getElementById("footerContactsList");
   if (footList) {
     footList.innerHTML = activeContacts
-      .map((c) => `<li><a href="${esc(telHref(c.phone))}">${esc(c.name)}: ${esc(c.phone)}</a></li>`)
+      .map((c) => `<li><a href="${esc(telHref(c.phone))}">${esc(c.name)}: <span class="nowrap">${esc(c.phone)}</span></a></li>`)
       .join("");
+  }
+  const waFallback = document.getElementById("openWaBtn");
+  if (waFallback && (!waFallback.getAttribute("href") || waFallback.getAttribute("href") === "#")) {
+    waFallback.href = primaryWaBase;
   }
 
   // Header WhatsApp icon & Hero/Mobile Call links
@@ -305,16 +318,17 @@ function resolveMedia(src) {
   const s = String(src || "").trim();
   if (!s) return "";
   const mapped = (window.__VID_MEDIA && window.__VID_MEDIA[s]) || s;
-  return window.VidhikaStore.sanitizeUrl ? window.VidhikaStore.sanitizeUrl(mapped, "") : mapped;
+  const webp = window.VidhikaStore.toWebpAsset ? window.VidhikaStore.toWebpAsset(mapped) : mapped;
+  return window.VidhikaStore.sanitizeUrl ? window.VidhikaStore.sanitizeUrl(webp, "") : webp;
 }
 
 function getVehiclePhoto(v, slot) {
   const { media } = getData();
-  if (!v) return resolveMedia(slot === "travel" ? media?.travel || "assets/travel.jpg" : media?.hero || "assets/hero.jpg");
+  if (!v) return resolveMedia(slot === "travel" ? media?.travel || "assets/travel.webp?v=2" : media?.hero || "assets/hero.webp?v=2");
   const isBaseDzire = v.id === "dzire";
   if (slot === "hero" && isBaseDzire && media?.hero) return resolveMedia(media.hero);
   if (slot === "travel" && isBaseDzire && media?.travel) return resolveMedia(media.travel);
-  return resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.jpg" : "assets/dzire.jpg"));
+  return resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.webp?v=2" : "assets/dzire.webp?v=2"));
 }
 
 function syncCarVisuals(vehicle, opts = {}) {
@@ -384,9 +398,9 @@ function renderVehicleSwitchers() {
       .map((v) => {
         const r = getVehicleRates(v, settings);
         const isAct = current && v.id === current.id;
-        const thumb = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.jpg" : "assets/dzire.jpg"));
+        const thumb = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.webp?v=2" : "assets/dzire.webp?v=2"));
         return `<button type="button" role="tab" aria-selected="${isAct}" class="hv-tab${isAct ? " is-active" : ""}" data-select-vehicle="${esc(v.id)}">
-          <img class="hv-thumb" src="${esc(thumb)}" alt="" aria-hidden="true" />
+          <img class="hv-thumb" src="${esc(thumb)}" width="24" height="18" alt="" aria-hidden="true" decoding="async" />
           <span>${esc(v.shortLabel || v.name)}</span>
           <span class="hv-rate">₹${r.one}/km</span>
         </button>`;
@@ -408,7 +422,7 @@ function renderVehicleSwitchers() {
         const isMpv = /ertiga|mpv|suv|innova|6\+1|7-seat/i.test(`${v.id} ${v.type} ${v.name} ${v.seats}`);
         const diff = r.one - baseOne;
         const badgeText = isAct ? `✓ ₹${mode === "tours" ? r.round : r.one}/km` : diff > 0 ? `+₹${diff}/km` : `₹${mode === "tours" ? r.round : r.one}/km`;
-        const thumb = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.jpg" : "assets/dzire.jpg"));
+        const thumb = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.webp?v=2" : "assets/dzire.webp?v=2"));
         const metaText =
           mode === "routes"
             ? `${v.seats || "AC Cab"} · One Way ₹${r.one} · Round ₹${r.round}`
@@ -417,7 +431,7 @@ function renderVehicleSwitchers() {
               : `${v.seats || "AC Cab"} · ₹${r.one} / ₹${r.round} / ₹${r.drop} / ₹${r.pick}`;
         return `<button type="button" role="tab" aria-selected="${isAct}" class="rv-tab${isMpv ? " is-mpv" : ""}${isAct ? " is-active" : ""}" data-select-vehicle="${esc(v.id)}">
           <div class="rv-left">
-            <img class="rv-thumb" src="${esc(thumb)}" alt="${esc(v.name)}" />
+            <img class="rv-thumb" src="${esc(thumb)}" width="54" height="40" alt="${esc(v.name)}" loading="lazy" decoding="async" />
             <div>
               <span class="rv-name">${esc(v.shortLabel || v.name)}</span>
               <span class="rv-meta">${esc(metaText)}</span>
@@ -602,17 +616,18 @@ function renderFleet() {
     grid.className = "fleet-showcase-grid" + (active.length === 1 ? " single" : active.length > 2 ? " many" : "");
     grid.innerHTML = active
       .map((v) => {
-        const imgSrc = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.jpg" : "assets/dzire.jpg"));
+        const imgSrc = resolveMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.webp?v=2" : "assets/dzire.webp?v=2"));
         const isSel = getSelectedVehicle()?.id === v.id;
         const r1 = Number(v.rate ?? settings.rateOneWay ?? 20);
         const r2 = Number(v.rateRoundTrip ?? settings.rateRoundTrip ?? 18);
         const rDrop = Number(v.rateAirportDrop ?? settings.rateAirportDrop ?? 35);
         const rPick = Number(v.rateAirportPickup ?? settings.rateAirportPickup ?? 45);
+        const plateClean = window.VidhikaStore.cleanPlateNo ? window.VidhikaStore.cleanPlateNo(v.plateNo) : "";
         return `
       <article class="fleet-photo-card${isSel ? " is-selected" : ""}" data-vehicle-id="${esc(v.id)}">
         <div class="fleet-photo-wrap">
-          <img src="${esc(imgSrc)}" alt="${esc(v.name)}" />
-          <span class="fleet-plate-badge">${esc(v.plateNo || "GJ PASSING")}</span>
+          <img src="${esc(imgSrc)}" width="960" height="540" alt="${esc(v.name)}" loading="lazy" decoding="async" />
+          ${plateClean ? `<span class="fleet-plate-badge">${esc(plateClean)}</span>` : ""}
           ${isSel ? `<span class="fleet-selected-badge">✓ Selected</span>` : ""}
         </div>
         <div class="fleet-body">
@@ -724,17 +739,18 @@ function renderPackages(opts = {}) {
   grid.innerHTML = tourPackages
     .filter((p) => p.active !== false)
     .map((p) => {
-      const rawImg = p.image || "assets/dwarka.jpg";
+      const rawImg = p.image || "assets/dwarka.webp?v=2";
       const imgSrc = resolveMedia(rawImg);
       const dayMatch = String(p.duration || "").match(/(\d+)\s*day/i);
       const days = Math.max(1, dayMatch ? Number(dayMatch[1]) : 1);
-      const extraCost = roundDiff > 0 ? Math.round(roundDiff * minKmPerDay * days) : 0;
-      const adjPrice = Number(p.startPrice || 0) + extraCost;
+      // Match the official Multi-Day calculator formula exactly (days × minKmPerDay × roundRate)
+      const billedKm = days * minKmPerDay;
+      const formulaPrice = billedKm * vehRates.round;
       const vehDisplay = activeVeh && activeVeh.id !== (baseCar?.id || "dzire") ? vLabel : p.vehicle || vLabel;
       return `
     <article class="package-card">
       <div class="pkg-media">
-        <img src="${esc(imgSrc)}" alt="${esc(p.title)}" loading="lazy" />
+        <img src="${esc(imgSrc)}" width="900" height="506" alt="${esc(p.title)}" loading="lazy" decoding="async" />
         <span class="pkg-badge">${esc(p.duration)}</span>
       </div>
       <div class="pkg-body">
@@ -745,8 +761,8 @@ function renderPackages(opts = {}) {
         <div class="pkg-footer">
           <div class="pkg-price">
             <span>Starts from</span>
-            <strong${popCls}>₹${adjPrice.toLocaleString("en-IN")}</strong>
-            ${extraCost > 0 ? `<small class="pkg-car-diff">+₹${extraCost.toLocaleString("en-IN")} (${esc(activeVeh.shortLabel || activeVeh.name)})</small>` : ""}
+            <strong${popCls}>₹${formulaPrice.toLocaleString("en-IN")}</strong>
+            <small class="pkg-car-diff">${days}d × ${minKmPerDay} km/d (${billedKm} km) · ₹${vehRates.round}/km</small>
           </div>
           <button type="button" class="btn btn-dark btn-sm pkg-book-btn" data-pkg="${esc(p.title)}" data-days="${days}">Inquire →</button>
         </div>
@@ -757,12 +773,15 @@ function renderPackages(opts = {}) {
 
   grid.querySelectorAll(".pkg-book-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const pickupEl = document.getElementById("pickupCity");
+      if (pickupEl && !pickupEl.value.trim()) pickupEl.value = "Ahmedabad";
       document.getElementById("dropCity").value = btn.getAttribute("data-pkg");
       document.getElementById("tripType").value = "multiday";
       const daysInput = document.getElementById("tourDays");
       if (daysInput) daysInput.value = btn.getAttribute("data-days") || "2";
       toggleTripModeFields();
       updateFare();
+      window.VidhikaI18n?.apply(currentLang);
       switchWidgetTab("taxi");
       document.getElementById("quick-booking")?.scrollIntoView({ behavior: "smooth" });
     });
@@ -825,13 +844,17 @@ function renderFaqs() {
     .map(
       (f, i) => `
     <div class="faq-item ${i === 0 ? "open" : ""}">
-      <button type="button" class="faq-q"><span>${esc(f.q)}</span><span>+</span></button>
-      <div class="faq-a">${esc(f.a)}</div>
+      <button type="button" class="faq-q" id="faq-btn-${i}" aria-expanded="${i === 0 ? "true" : "false"}" aria-controls="faq-ans-${i}"><span>${esc(f.q)}</span><span aria-hidden="true">+</span></button>
+      <div class="faq-a" id="faq-ans-${i}" role="region" aria-labelledby="faq-btn-${i}">${esc(f.a)}</div>
     </div>`
     )
     .join("");
   list.querySelectorAll(".faq-q").forEach((btn) => {
-    btn.addEventListener("click", () => btn.closest(".faq-item").classList.toggle("open"));
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      const isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
   });
 }
 
@@ -1011,7 +1034,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dict[k]) el.textContent = dict[k];
       });
       renderAll();
-      // Ensure Hero/Services/Dock match exact language cleanly
+      // Ensure Hero/Services/Dock/Promo match exact language cleanly
+      const promoMsg = document.getElementById("promoMsg");
+      if (promoMsg && promoMsg.getAttribute("data-en-msg")) {
+        const raw = promoMsg.getAttribute("data-en-msg");
+        promoMsg.textContent = window.VidhikaI18n ? window.VidhikaI18n.tr(raw, currentLang) : raw;
+      }
       window.VidhikaI18n?.apply(currentLang);
     });
   });
@@ -1078,11 +1106,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (found) {
       appliedPromo = found;
       msg.className = "promo-msg";
-      msg.textContent = `Applied ${found.code} (${found.type === "percent" ? found.value + "% off" : "₹" + found.value + " off"})!`;
+      const rawPromo = `Applied ${found.code} (${found.type === "percent" ? found.value + "% off" : "₹" + found.value + " off"})!`;
+      msg.setAttribute("data-en-msg", rawPromo);
+      msg.textContent = window.VidhikaI18n ? window.VidhikaI18n.tr(rawPromo, currentLang) : rawPromo;
     } else {
       appliedPromo = null;
       msg.className = "promo-msg err";
-      msg.textContent = "Invalid or expired promo code.";
+      const rawErr = "Invalid or expired promo code.";
+      msg.setAttribute("data-en-msg", rawErr);
+      msg.textContent = window.VidhikaI18n ? window.VidhikaI18n.tr(rawErr, currentLang) : rawErr;
     }
     updateFare();
   });
@@ -1220,7 +1252,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("policyRequestForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const resBox = document.getElementById("policyRequestResult");
-    const { settings } = getData();
     const name = (document.getElementById("prName")?.value || "").trim();
     const rawPhone = (document.getElementById("prPhone")?.value || "").trim();
     const phoneDigits = rawPhone.replace(/\D/g, "").slice(-10);
@@ -1293,12 +1324,56 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => ripple.remove(), 550);
   });
 
-  // Show feedback toast when tapping contact rows
-  document.querySelectorAll(".interactive-row").forEach((row) => {
-    row.addEventListener("click", () => {
-      const val = row.querySelector("span")?.textContent?.trim();
-      if (val) showUiToast(`✓ ${val}`);
-    });
+  // Accessible Email Copy button (copies exact email address and shows localized toast)
+  document.getElementById("copyEmailBtn")?.addEventListener("click", async () => {
+    const email = (document.getElementById("contactEmailText")?.textContent || getData().settings.email || "info@vidhikaservices.com").trim();
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const tmp = document.createElement("textarea");
+      tmp.value = email;
+      tmp.setAttribute("readonly", "");
+      tmp.style.position = "fixed";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand("copy"); } catch {}
+      tmp.remove();
+    }
+    const raw = `✓ Copied ${email}`;
+    showUiToast(window.VidhikaI18n ? window.VidhikaI18n.tr(raw, currentLang) : raw);
+  });
+
+  // Compact single-row mobile header drawer toggle
+  const mobBtn = document.getElementById("mobileMenuBtn");
+  const mobNav = document.getElementById("mobileNav");
+  const setMobOpen = (open) => {
+    if (!mobBtn || !mobNav) return;
+    mobNav.classList.toggle("open", open);
+    mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    mobNav.hidden = !open;
+  };
+  mobBtn?.addEventListener("click", () => setMobOpen(!mobNav.classList.contains("open")));
+  mobNav?.querySelectorAll("a, button").forEach((el) => el.addEventListener("click", () => setMobOpen(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      setMobOpen(false);
+      document.getElementById("confirmModal")?.classList.remove("open");
+    }
+  });
+
+  // Table horizontal scroll fade state for mobile scroll cues
+  document.querySelectorAll(".table-scroll-wrap").forEach((wrap) => {
+    const scroller = wrap.querySelector(".table-scroll");
+    if (!scroller) return;
+    const syncScrollState = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      wrap.classList.toggle("has-overflow", max > 4);
+      wrap.classList.toggle("at-end", scroller.scrollLeft >= max - 4);
+    };
+    scroller.addEventListener("scroll", syncScrollState, { passive: true });
+    window.addEventListener("resize", syncScrollState, { passive: true });
+    syncScrollState();
   });
 
   // Active pill highlight on top nav links (click + scroll spy)

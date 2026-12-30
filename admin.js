@@ -26,7 +26,11 @@ let adminPreviewVehicleId = "";
 
 const esc = (v) => window.VidhikaStore.escapeHtml(v);
 const safeUrl = (u, fb = "") => window.VidhikaStore.sanitizeUrl(u, fb);
-const resolveAdminMedia = (src) => safeUrl((window.__VID_MEDIA && window.__VID_MEDIA[src]) || src, "assets/dzire.jpg");
+const resolveAdminMedia = (src) => {
+  const mapped = (window.__VID_MEDIA && window.__VID_MEDIA[src]) || src;
+  const webp = window.VidhikaStore.toWebpAsset ? window.VidhikaStore.toWebpAsset(mapped) : mapped;
+  return safeUrl(webp, "assets/dzire.webp?v=2");
+};
 
 let toastTimer;
 function showToast(msg) {
@@ -91,7 +95,7 @@ function renderAdminRatePreview(data) {
       const r3 = Number(v.rateAirportDrop ?? s.rateAirportDrop ?? 35);
       const r4 = Number(v.rateAirportPickup ?? s.rateAirportPickup ?? 45);
       const isAct = v.id === cur.id;
-      const thumb = resolveAdminMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.jpg" : "assets/dzire.jpg"));
+      const thumb = resolveAdminMedia(v.image || (v.id === "ertiga" ? "assets/ertiga.webp?v=2" : "assets/dzire.webp?v=2"));
       return `<button type="button" class="adm-rv-tab${isAct ? " is-active" : ""}" data-adm-veh="${esc(v.id)}">
         <div class="adm-rv-left">
           <img class="adm-rv-thumb" src="${esc(thumb)}" alt="${esc(v.name)}" />
@@ -648,8 +652,8 @@ function renderRoutesAndTours(data) {
   }));
 
   document.getElementById("adminPackagesGrid").innerHTML = data.tourPackages.map((p) => {
-    const rawImg = p.image || "assets/dwarka.jpg";
-    const thumbSrc = safeUrl((window.__VID_MEDIA && window.__VID_MEDIA[rawImg]) || rawImg, "assets/dwarka.jpg");
+    const rawImg = p.image || "assets/dwarka.webp?v=2";
+    const thumbSrc = safeUrl((window.__VID_MEDIA && window.__VID_MEDIA[rawImg]) || rawImg, "assets/dwarka.webp?v=2");
     return `
     <form class="item-card pkg-edit-form" data-id="${esc(p.id)}">
       <img src="${esc(thumbSrc)}" alt="${esc(p.title)}" class="fleet-thumb" />
@@ -1213,13 +1217,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const id = window.VidhikaStore.uid("car");
     const name = document.getElementById("ncName").value.trim();
     const shortLabel = document.getElementById("ncShort").value.trim();
-    const plateNo = document.getElementById("ncPlate").value.trim() || "GJ-XX-XX-XXXX";
+    const plateNo = document.getElementById("ncPlate").value.trim();
     const driverName = document.getElementById("ncDriver").value.trim() || s.settings.ownerName || "PRAGNESH";
     const driverPhone = document.getElementById("ncDriverPhone").value.trim() || s.settings.ownerPhone || "+91 7990776975";
     const oneWay = Number(document.getElementById("ncOneWay").value || s.settings.rateOneWay || 20);
     const round = Number(document.getElementById("ncRound").value || s.settings.rateRoundTrip || 18);
     const drop = Number(document.getElementById("ncDrop").value || s.settings.rateAirportDrop || 35);
-    let image = document.getElementById("ncPhoto").value || "assets/dzire.jpg";
+    let image = document.getElementById("ncPhoto").value || "assets/dzire.webp?v=2";
     const file = document.getElementById("ncPhotoFile")?.files?.[0];
     if (file) {
       try {
@@ -1415,7 +1419,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("addPkgForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const s = window.VidhikaStore.loadData();
-    const presetVal = document.getElementById("tkPhoto")?.value || "assets/dwarka.jpg";
+    const presetVal = document.getElementById("tkPhoto")?.value || "assets/dwarka.webp?v=2";
     const urlVal = (document.getElementById("tkPhotoUrl")?.value || "").trim();
     let image = urlVal || presetVal;
     const file = document.getElementById("tkPhotoFile")?.files?.[0];

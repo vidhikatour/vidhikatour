@@ -8,6 +8,7 @@
     name="description"
     content="VIDHIKA offers trusted Car, Bike &amp; Commercial Taxi Motor Insurance alongside Swift Dzire (₹20/km) &amp; Ertiga (₹22/km) AC Taxi Service."
   />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#111318" />
   <link rel="canonical" href="https://vidhikatour.pages.dev/" />
   <!-- Social Link Share Preview (WhatsApp / Facebook / Instagram / Telegram) -->
@@ -33,17 +34,74 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/hero.webp?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["LocalBusiness", "TaxiService"],
+        "@id": "https://vidhikatour.pages.dev/#business",
+        "name": "VIDHIKA — Insurance | Tour & Travel",
+        "description": "Motor Insurance advisory (car, bike & commercial taxi) and official AC taxi service with Swift Dzire (₹20/km) and Ertiga MPV (₹22/km) in Gujarat.",
+        "url": "https://vidhikatour.pages.dev/",
+        "logo": "https://vidhikatour.pages.dev/assets/logo.webp?v=2",
+        "image": "https://vidhikatour.pages.dev/assets/og-share.jpg",
+        "telephone": "+917990776975",
+        "email": "info@vidhikaservices.com",
+        "priceRange": "₹18/km - ₹47/km",
+        "areaServed": { "@type": "State", "name": "Gujarat" },
+        "address": { "@type": "PostalAddress", "addressRegion": "Gujarat", "addressCountry": "IN" },
+        "hasMap": "https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6",
+        "sameAs": ["https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg=="],
+        "openingHours": "Mo-Su 00:00-23:59"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What are VIDHIKA's official per-km taxi rates?",
+            "acceptedAnswer": { "@type": "Answer", "text": "One Way: ₹20/km · Round Trip: ₹18/km · Airport Drop: ₹35/km · Airport Pickup: ₹45/km. Night Charge: applicable rate + ₹2/km extra. Ertiga MPV: +₹2/km." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are toll, parking, waiting & driver allowance included?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Toll, parking, waiting charges (if applicable), and driver allowance (for applicable outstation trips) are extra. Final fare is calculated based on confirmed booking details, applicable KM rate and additional charges." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I book a cab or inquire about motor insurance?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Submit the quick form on this website or call/WhatsApp Pragnesh Sodhaparmar directly at +91 7990776975." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I renew an expired car, bike or commercial taxi insurance policy?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes! Share your RC book or previous policy photo on WhatsApp. We arrange quick video inspection and send multiple insurer comparisons." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you help during accident or motor insurance claims?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Call or WhatsApp Pragnesh Sodhaparmar (+91 7990776975) directly for claim filing, cashless garage coordination, and surveyor follow-ups." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body id="top">
+  <a href="#main" class="skip-link">Skip to main content</a>
   <div class="site-notice" id="siteNotice" hidden></div>
 
   <!-- ================= MINIMAL STICKY HEADER ================= -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="VIDHIKA Home — Back to top" title="Back to top">
-        <img id="headerLogoImg" src="assets/logo.png" alt="VIDHIKA Insurance | Tour & Travel" class="brand-logo" decoding="sync" fetchpriority="high" />
+        <img id="headerLogoImg" src="assets/logo.webp?v=2" width="480" height="224" alt="VIDHIKA Insurance | Tour & Travel" class="brand-logo" decoding="async" fetchpriority="high" />
       </a>
       <nav aria-label="Primary navigation" class="nav-pill-wrap">
         <ul class="nav-links">
@@ -108,11 +166,25 @@
           <button type="button" class="lang-btn" data-lang="gu">ગુજ</button>
         </div>
         <a href="#quick-booking" class="btn btn-ink btn-sm header-cta" data-i18n="navCta">Book / Quote</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileNav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main>
+  <!-- Compact Mobile Navigation Drawer -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+    <a href="#services" data-i18n="navServices">Services</a>
+    <a href="#fleet" data-i18n="navFleet">Rates</a>
+    <a href="#tours" data-i18n="navTours">Tours</a>
+    <a href="#insurance" data-i18n="navInsurance">Insurance</a>
+    <a href="#track" data-i18n="navTrack">Track</a>
+    <a href="#contact" data-i18n="navContact">Contact</a>
+    <a href="#quick-booking" class="btn btn-gold btn-block" data-i18n="navCta">Book / Quote</a>
+  </nav>
+
+  <main id="main">
     <!-- ================= NEW DAYLIGHT EDITORIAL SPLIT HERO ================= -->
     <section class="hero-editorial">
       <div class="container hero-split">
@@ -144,7 +216,7 @@
         </div>
 
         <div class="hero-visual-frame">
-          <img id="heroBgImg" src="assets/hero.jpg" alt="Pearl-white Maruti Suzuki Swift Dzire sedan on an open golden-hour Indian highway" />
+          <img id="heroBgImg" src="assets/hero.webp?v=2" width="1100" height="825" alt="Pearl-white Maruti Suzuki Swift Dzire sedan on an open golden-hour Indian highway" fetchpriority="high" decoding="async" />
           <div class="hero-float-pill">
             <div>
               <strong id="heroCarTitle">Swift Dzire · 4+1 AC Sedan</strong>
@@ -224,11 +296,11 @@
               </div>
               <div class="form-group">
                 <label for="taxiName">Your Name</label>
-                <input type="text" id="taxiName" class="form-control" placeholder="Full name" required />
+                <input type="text" id="taxiName" class="form-control" placeholder="Full name" autocomplete="name" required />
               </div>
               <div class="form-group">
                 <label for="taxiPhone">Mobile / WhatsApp</label>
-                <input type="tel" id="taxiPhone" class="form-control" placeholder="e.g. 98XXX XXXXX" required />
+                <input type="tel" id="taxiPhone" class="form-control" placeholder="e.g. 98XXX XXXXX" autocomplete="tel" required />
               </div>
               <div class="form-group" style="grid-column: span 2;">
                 <label for="promoInput">Promo Code (optional · try VIDHIKA10)</label>
@@ -259,14 +331,14 @@
 
           <!-- Horizontal Insurance Quote Panel -->
           <form class="widget-panel" id="insuranceForm" data-panel="insurance">
-            <div class="dock-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));">
+            <div class="dock-grid-ins">
               <div class="form-group">
                 <label for="policyType">Insurance Type</label>
                 <select id="policyType" class="form-control">
-                  <option value="Motor - Car Insurance">Car Insurance (New / Renewal)</option>
-                  <option value="Motor - Commercial Taxi / Cab">Commercial Taxi / Cab Policy</option>
-                  <option value="Motor - Two-Wheeler">Bike / Two-Wheeler Insurance</option>
-                  <option value="Claim Assistance">Claim Assistance / Support</option>
+                  <option value="Motor - Car Insurance">Car Insurance</option>
+                  <option value="Motor - Commercial Taxi / Cab">Commercial Taxi Policy</option>
+                  <option value="Motor - Two-Wheeler">Bike Insurance</option>
+                  <option value="Claim Assistance">Claim Assistance</option>
                 </select>
               </div>
               <div class="form-group">
@@ -283,11 +355,11 @@
               </div>
               <div class="form-group">
                 <label for="insName">Full Name</label>
-                <input type="text" id="insName" class="form-control" placeholder="Your name" required />
+                <input type="text" id="insName" class="form-control" placeholder="Your name" autocomplete="name" required />
               </div>
               <div class="form-group">
                 <label for="insPhone">Mobile / WhatsApp</label>
-                <input type="tel" id="insPhone" class="form-control" placeholder="e.g. 98XXX XXXXX" required />
+                <input type="tel" id="insPhone" class="form-control" placeholder="e.g. 98XXX XXXXX" autocomplete="tel" required />
               </div>
             </div>
             <label class="consent-row"><input type="checkbox" required /><span>I agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="terms.html" target="_blank" rel="noopener">Terms</a> for handling my enquiry.</span></label>
@@ -312,7 +384,7 @@
         <div class="pillars-grid">
           <article class="pillar-card">
             <div class="pillar-media">
-              <img id="insPillarImg" src="assets/insurance.jpg" alt="Car key fob, gold brass shield, and policy folder representing motor insurance protection" />
+              <img id="insPillarImg" src="assets/insurance.webp?v=2" width="960" height="720" alt="Car key fob, gold brass shield, and policy folder representing motor insurance protection" loading="lazy" decoding="async" />
               <span class="pillar-label" id="insPillarBadge">🛡️ VIDHIKA Insurance</span>
             </div>
             <div class="pillar-body">
@@ -328,7 +400,7 @@
 
           <article class="pillar-card">
             <div class="pillar-media">
-              <img id="trvPillarImg" src="assets/travel.jpg" alt="Pearl-white Swift Dzire sedan driving along a scenic coastal highway at sunrise" />
+              <img id="trvPillarImg" src="assets/travel.webp?v=2" width="960" height="720" alt="Pearl-white Swift Dzire sedan driving along a scenic coastal highway at sunrise" loading="lazy" decoding="async" />
               <span class="pillar-label" id="trvPillarBadge">🚕 VIDHIKA Tour &amp; Travel</span>
             </div>
             <div class="pillar-body">
@@ -388,19 +460,22 @@
             <p id="routesSubtitle">Showing Swift Dzire estimates (₹20/km One Way · ₹18/km Round Trip). Tap Book to pre-fill the calculator.</p>
           </div>
           <div class="rate-vehicle-bar routes-vehicle-bar" id="routesVehicleTabs" role="tablist" aria-label="Select vehicle for route estimates"></div>
-          <div class="table-scroll">
-            <table class="clean-table">
-              <thead>
-                <tr>
-                  <th>Route</th>
-                  <th>Distance</th>
-                  <th>One Way (Est.)</th>
-                  <th>Round Trip (min 300 km)</th>
-                  <th>Quick Book</th>
-                </tr>
-              </thead>
-              <tbody id="routesTableBody"></tbody>
-            </table>
+          <div class="table-scroll-wrap">
+            <div class="table-swipe-hint" aria-hidden="true">Swipe →</div>
+            <div class="table-scroll">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Distance</th>
+                    <th>One Way (Est.)</th>
+                    <th>Round Trip (min 300 km)</th>
+                    <th>Quick Book</th>
+                  </tr>
+                </thead>
+                <tbody id="routesTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -440,24 +515,27 @@
           <div class="compare-card">
             <h3>Quick Motor Policy Comparison</h3>
             <p>Understand what's covered before renewing your car or taxi policy.</p>
-            <div class="table-scroll">
-              <table class="light-table">
-                <thead>
-                  <tr>
-                    <th>Coverage Benefit</th>
-                    <th>Third-Party</th>
-                    <th>Comprehensive</th>
-                    <th>Zero-Dep</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>Legal / 3rd-Party Injury</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
-                  <tr><td>Own Car Accident Damage</td><td class="no">✗ No</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
-                  <tr><td>Theft / Flood / Fire</td><td class="no">✗ No</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
-                  <tr><td>100% Plastic/Glass Parts</td><td class="no">✗ No</td><td class="no">Partial</td><td class="yes">✓ Full</td></tr>
-                  <tr><td>Ideal For</td><td>Old Cars</td><td>Daily Use</td><td>New / Cab</td></tr>
-                </tbody>
-              </table>
+            <div class="table-scroll-wrap">
+              <div class="table-swipe-hint" aria-hidden="true">Swipe →</div>
+              <div class="table-scroll">
+                <table class="light-table">
+                  <thead>
+                    <tr>
+                      <th>Coverage Benefit</th>
+                      <th>Third-Party</th>
+                      <th>Comprehensive</th>
+                      <th>Zero-Dep</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Legal / 3rd-Party Injury</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+                    <tr><td>Own Car Accident Damage</td><td class="no">✗ No</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+                    <tr><td>Theft / Flood / Fire</td><td class="no">✗ No</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+                    <tr><td>100% Plastic/Glass Parts</td><td class="no">✗ No</td><td class="no">Partial</td><td class="yes">✓ Full</td></tr>
+                    <tr><td>Ideal For</td><td>Old Cars</td><td>Daily Use</td><td>New / Cab</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -466,16 +544,16 @@
             <p>Save your policy expiry date and we'll remind you before it lapses.</p>
             <div class="form-group">
               <label for="eaName">Your Name</label>
-              <input id="eaName" class="form-control" placeholder="Full name" required />
+              <input id="eaName" type="text" class="form-control" placeholder="Full name" autocomplete="name" required />
             </div>
             <div class="form-group">
               <label for="eaPhone">WhatsApp Number</label>
-              <input id="eaPhone" type="tel" class="form-control" placeholder="e.g. 98XXX XXXXX" required />
+              <input id="eaPhone" type="tel" class="form-control" placeholder="e.g. 98XXX XXXXX" autocomplete="tel" required />
             </div>
             <div class="form-grid">
               <div class="form-group">
                 <label for="eaVehicle">Vehicle No.</label>
-                <input id="eaVehicle" class="form-control" placeholder="GJ-01-XX-1234" required />
+                <input id="eaVehicle" type="text" class="form-control" placeholder="GJ-01-XX-1234" required />
               </div>
               <div class="form-group">
                 <label for="eaDate">Expiry Date</label>
@@ -498,17 +576,17 @@
             <div class="form-grid">
               <div class="form-group">
                 <label for="prName">Your Full Name</label>
-                <input id="prName" class="form-control" placeholder="Full name" required />
+                <input id="prName" type="text" class="form-control" placeholder="Full name" autocomplete="name" required />
               </div>
               <div class="form-group">
                 <label for="prPhone">Registered Mobile Number</label>
-                <input id="prPhone" type="tel" class="form-control" placeholder="10-digit mobile" required />
+                <input id="prPhone" type="tel" class="form-control" placeholder="10-digit mobile" autocomplete="tel" required />
               </div>
             </div>
             <div class="form-grid">
               <div class="form-group">
                 <label for="prVehicle">Vehicle No. or Policy ID</label>
-                <input id="prVehicle" class="form-control" placeholder="e.g. GJ-01-KL-4521 or POL-201" required />
+                <input id="prVehicle" type="text" class="form-control" placeholder="e.g. GJ-01-KL-4521 or POL-201" required />
               </div>
               <div class="form-group">
                 <label for="prDob">Date of Birth (Optional)</label>
@@ -517,7 +595,7 @@
             </div>
             <div class="form-group">
               <label for="prNote">Note (Optional)</label>
-              <input id="prNote" class="form-control" placeholder="e.g. Need last year PDF / Zero-Dep copy" />
+              <input id="prNote" type="text" class="form-control" placeholder="e.g. Need last year PDF / Zero-Dep copy" />
             </div>
             <label class="consent-row"><input type="checkbox" required /><span>I agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="terms.html" target="_blank" rel="noopener">Terms</a> for handling my enquiry.</span></label>
             <button type="submit" class="btn btn-dark btn-block">Submit Policy Copy Request →</button>
@@ -594,15 +672,21 @@
           <div class="contact-person-list" id="contactCardsList"></div>
 
           <div class="contact-details">
-            <div class="contact-row interactive-row">
+            <div class="contact-row interactive-row contact-email-row">
               <div class="icon-box ic-sky" style="margin-bottom:0;">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
               </div>
-              <div><strong>Email<span id="contactHoursText"></span></strong><span id="contactEmailText">info@vidhikaservices.com</span></div>
+              <div class="contact-email-meta">
+                <strong>Email<span id="contactHoursText"></span></strong>
+                <div class="contact-email-actions">
+                  <a id="contactEmailMailto" href="mailto:info@vidhikaservices.com"><span id="contactEmailText">info@vidhikaservices.com</span></a>
+                  <button type="button" id="copyEmailBtn" class="copy-chip-btn" aria-label="Copy email address">Copy</button>
+                </div>
+              </div>
             </div>
             <a id="contactMapLink" href="https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6" target="_blank" rel="noopener noreferrer" class="contact-row interactive-row contact-link-row" aria-label="Open VIDHIKA location on Google Maps">
               <div class="icon-box ic-amber" style="margin-bottom:0;">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
               </div>
               <div>
                 <strong>Office Location</strong>
@@ -612,7 +696,7 @@
             </a>
             <a id="contactInstagramLink" href="https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg==" target="_blank" rel="noopener noreferrer" class="contact-row interactive-row contact-link-row" aria-label="Follow VIDHIKA on Instagram">
               <div class="icon-box ic-rose" style="margin-bottom:0;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
               </div>
               <div>
                 <strong>Instagram</strong>
@@ -627,8 +711,8 @@
           <h3>Send a Quick Message</h3>
           <p>We reply quickly on phone or WhatsApp.</p>
           <div class="form-grid">
-            <div class="form-group"><label for="cName">Your Name</label><input type="text" id="cName" class="form-control" required placeholder="Full name" /></div>
-            <div class="form-group"><label for="cPhone">Phone Number</label><input type="tel" id="cPhone" class="form-control" required placeholder="e.g. 98XXX XXXXX" /></div>
+            <div class="form-group"><label for="cName">Your Name</label><input type="text" id="cName" class="form-control" autocomplete="name" required placeholder="Full name" /></div>
+            <div class="form-group"><label for="cPhone">Phone Number</label><input type="tel" id="cPhone" class="form-control" autocomplete="tel" required placeholder="e.g. 98XXX XXXXX" /></div>
             <div class="form-group full">
               <label for="cService">Service Needed</label>
               <select id="cService" class="form-control">
@@ -654,7 +738,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#top" class="footer-logo-badge" aria-label="Back to top" title="Back to top"><img id="footerLogoImg" src="assets/logo.png" alt="VIDHIKA Logo" /></a>
+          <a href="#top" class="footer-logo-badge" aria-label="Back to top" title="Back to top"><img id="footerLogoImg" src="assets/logo-footer.webp?v=2" width="480" height="224" alt="VIDHIKA Logo" loading="lazy" decoding="async" /></a>
           <p class="footer-about">Two Services, One Trusted Name — સુરક્ષિત • આરામદાયક • વિશ્વાસપાત્ર</p>
         </div>
         <div>
@@ -679,7 +763,7 @@
         <div>
           <h4>Booking &amp; Enquiry</h4>
           <ul class="footer-links" id="footerContactsList">
-            <li><a href="tel:+917990776975">Pragnesh Sodhaparmar: +91 7990776975</a></li>
+            <li><a href="tel:+917990776975">Pragnesh Sodhaparmar: <span class="nowrap">+91 7990776975</span></a></li>
           </ul>
           <ul class="footer-links" style="margin-top:6px;">
             <li><a id="footerInstagramLink" href="https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg==" target="_blank" rel="noopener noreferrer">Instagram (@vidhika_tour) ↗</a></li>
@@ -703,19 +787,19 @@
   <!-- Sticky Mobile Bottom Action Bar (clean, no duplicate WhatsApp spam) -->
   <nav class="mobile-bottom-bar" aria-label="Mobile quick actions">
     <a id="mobCallBtn" href="tel:+917990776975">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       <span>Call</span>
     </a>
     <button type="button" data-open-tab="taxi">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 11l2-4h8l2 4"/><rect x="4" y="11" width="16" height="6" rx="2"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 11l2-4h8l2 4"/><rect x="4" y="11" width="16" height="6" rx="2"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg>
       <span>Taxi</span>
     </button>
     <button type="button" data-open-tab="insurance">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
       <span>Insurance</span>
     </button>
     <a href="#contact">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       <span>Contact</span>
     </a>
   </nav>
@@ -733,7 +817,7 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-gold btn-sm" id="copyMsgBtn">Copy</button>
         <button type="button" class="btn btn-outline btn-sm" id="printSlipBtn">Print Slip</button>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ink btn-sm" id="openWaBtn">WhatsApp</a>
+        <a href="https://wa.me/917990776975" target="_blank" rel="noopener noreferrer" class="btn btn-ink btn-sm" id="openWaBtn">WhatsApp</a>
       </div>
     </div>
   </div>

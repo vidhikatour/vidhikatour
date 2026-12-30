@@ -1694,6 +1694,189 @@ button.rate-tile.is-selected .rt-tap-hint {
   .rv-meta { line-height: 1.3; }
   .hv-thumb { width: 20px; height: 15px; }
 }
+
+/* ================= Audit Fixes: a11y, Mobile Header, Footer, Tables & Polish ================= */
+.nowrap { white-space: nowrap; }
+
+/* Visible-on-focus Skip to main content link */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 999;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; outline: none; }
+
+/* Smooth scroll-spy pill transition without muddy mid-gray blend */
+.nav-links a {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.nav-links a.is-active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* Insurance Quote tab grid: widen Insurance Type select so text never clips */
+.dock-grid-ins {
+  display: grid;
+  grid-template-columns: minmax(215px, 1.35fr) repeat(4, minmax(150px, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1024px) {
+  .dock-grid-ins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .dock-grid-ins { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Dark footer logo: transparent white/gold WebP with zero opaque white box */
+.footer-logo-badge {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  margin-bottom: 14px;
+}
+.footer-logo-badge img {
+  height: 82px;
+  width: auto;
+  max-width: 240px;
+}
+
+/* Accessible Email row: mailto link + compact Copy button */
+.contact-email-row { cursor: default; }
+.contact-email-row:hover { transform: none; background: transparent; }
+.contact-email-meta { min-width: 0; }
+.contact-email-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.contact-email-actions a {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+.contact-email-actions a:hover { color: var(--gold-deep); }
+.copy-chip-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.copy-chip-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+
+/* Horizontal table scroll indicators on mobile/tablet */
+.table-scroll-wrap { position: relative; max-width: 100%; }
+.table-swipe-hint {
+  display: none;
+  justify-content: flex-end;
+  padding: 0 16px 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-deep);
+  letter-spacing: 0.02em;
+}
+.table-scroll-wrap.has-overflow .table-swipe-hint { display: flex; }
+.table-scroll-wrap.at-end .table-swipe-hint { opacity: 0.35; }
+.table-scroll-wrap.has-overflow::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94));
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.table-scroll-wrap.at-end::after { opacity: 0; }
+
+/* Compact single-row mobile header + drawer menu (replaces ~137px 2-row header) */
+@media (max-width: 1024px) {
+  :root { --header-h: 66px; }
+  .site-header { height: var(--header-h); padding: 0; }
+  .header-inner { flex-wrap: nowrap; gap: 10px; }
+  .nav-pill-wrap { display: none; }
+  .mobile-menu-btn { display: inline-flex; flex-shrink: 0; }
+  .brand-logo { height: 48px; max-width: 155px; }
+  .mobile-nav {
+    top: var(--header-h);
+    max-height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+  }
+  .mobile-nav[hidden] { display: none !important; }
+  .mobile-nav.open { display: block; }
+}
+
+/* Sufficient mobile footer padding so fixed bottom bar never covers copyright/links */
+@media (max-width: 768px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ui-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    padding: 9px 16px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Keep hero vehicle toggle ("Swift Dzire" | "Ertiga MPV") single-line on 390px mobile */
+@media (max-width: 640px) {
+  .hero-vehicle-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+  }
+  .hv-tab {
+    white-space: nowrap;
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 0.72rem;
+    min-width: 0;
+  }
+  .hv-tab .hv-rate {
+    padding: 2px 5px;
+    font-size: 0.65rem;
+  }
+}
+@media (max-width: 400px) {
+  .hv-tab { font-size: 0.69rem; padding: 7px 4px; gap: 3px; }
+  .hv-thumb { width: 18px; height: 14px; }
+  .hv-tab .hv-rate { display: none; }
+}
+
+/* Tour formula breakdown subtitle */
+.pkg-car-diff {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
 .routes-vehicle-bar {
   border-top: 1px solid var(--line);
 }
