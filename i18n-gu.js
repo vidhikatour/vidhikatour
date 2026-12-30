@@ -9,7 +9,7 @@
 (function (global) {
   const PAGE_TITLES = {
     en: "VIDHIKA — Motor Insurance & Official Taxi Service",
-    gu: "VIDHIKA — વાહન વીમો અને સત્તાવાર ટેક્સી સેવા",
+    gu: "VIDHIKA — મોટર વીમો અને સત્તાવાર ટેક્સી સેવા",
   };
 
   // Exact text dictionary: English source string -> Natural Gujarati translation
@@ -152,6 +152,13 @@
     "Somnath & Dwarka": "સોમનાથ અને દ્વારકા",
     "Ahmedabad ↔ Udaipur": "અમદાવાદ ↔ ઉદયપુર",
     "Ahmedabad ↔ Mount Abu": "અમદાવાદ ↔ માઉન્ટ આબુ",
+    "Ahmedabad": "અમદાવાદ",
+    "Surat": "સુરત",
+    "Vadodara": "વડોદરા",
+    "Rajkot": "રાજકોટ",
+    "Somnath / Dwarka": "સોમનાથ / દ્વારકા",
+    "Udaipur": "ઉદયપુર",
+    "Mount Abu": "માઉન્ટ આબુ",
 
     // Tours Section
     "Holiday & Pilgrimage": "હોલિડે અને યાત્રાધામ",
@@ -216,7 +223,7 @@
 
     // Renewal Alert Form
     "Set Renewal Alert": "રિન્યુઅલ રિમાઇન્ડર સેટ કરો",
-    "Save your policy expiry date and we'll remind you before it lapses.": "પોલિસીની એક્સપાયરી તારીખ save કરો — પૂરી થાય એ પહેલાં અમે યાદ અપાવીશું.",
+    "Save your policy expiry date and we'll remind you before it lapses.": "પોલિસીની એક્સપાયરી તારીખ સેવ કરો — પૂરી થાય એ પહેલાં અમે યાદ અપાવીશું.",
     "WhatsApp Number": "WhatsApp નંબર",
     "Expiry Date": "એક્સપાયરી તારીખ",
     "Save Renewal Reminder": "રિમાઇન્ડર સેવ કરો",
@@ -225,7 +232,7 @@
     "Manual Verification · Private": "મેન્યુઅલ ચકાસણી · સુરક્ષિત",
     "Request Your Policy Copy": "તમારી પોલિસી કોપી મંગાવો",
     "For your privacy and security, policy PDFs are not downloaded directly on the website. Submit a quick request below — we will verify your details and send your official policy copy directly on WhatsApp.":
-      "તમારી સુરક્ષા માટે પોલિસી PDF સીધી website પરથી ડાઉનલોડ થતી નથી. નીચે વિગતો મોકલો — ચકાસણી બાદ અમે તમારી પોલિસી કોપી સીધી WhatsApp પર મોકલીશું.",
+      "તમારી ગોપનીયતા અને સુરક્ષા માટે વેબસાઇટ પરથી પોલિસી PDF સીધી ડાઉનલોડ થતી નથી. નીચે વિગતો મોકલો — ચકાસણી બાદ અમે તમારી સત્તાવાર પોલિસી કોપી સીધી WhatsApp પર મોકલીશું.",
     "Your Full Name": "તમારું પૂરું નામ",
     "Registered Mobile Number": "રજીસ્ટર્ડ મોબાઇલ નંબર",
     "Vehicle No. or Policy ID": "વાહન નં. અથવા પોલિસી ID",
@@ -480,6 +487,7 @@
         .replace(/km\/d\b/gi, "km/દિવસ")
         .replace(/km\/day/gi, "km/દિવસ");
     }
+    if ((m = t.match(/^(\d+)\s*km\s*min$/i))) return `ઓછામાં ઓછા ${m[1]} km`;
     if ((m = t.match(/^(\d+) km$/))) return `${m[1]} km`;
     return s;
   }
@@ -498,6 +506,7 @@
         if (parent.closest(".lang-toggle")) return NodeFilter.FILTER_REJECT;
         // Skip brand slogan & explicit data-i18n hero/fleet fields managed by settings
         if (parent.matches('[data-i18n="heroTagline"],[data-i18n="heroTitle"],[data-i18n="heroDesc"],[data-i18n="fleetTitle"]')) return NodeFilter.FILTER_REJECT;
+        if (parent.closest("#policy-request p")) return NodeFilter.FILTER_REJECT;
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
@@ -510,7 +519,8 @@
       const raw = node.nodeValue;
       const trimmed = raw.trim();
       const hasGu = /[\u0A80-\u0AFF]/.test(trimmed);
-      if (!node.__enOrig && !hasGu) {
+      const knownMixed = Boolean(EXACT[trimmed] || /Two Services, One Trusted Name/.test(trimmed));
+      if (!node.__enOrig && (!hasGu || knownMixed)) {
         node.__enOrig = raw;
       }
       if (!node.__enOrig) return;
@@ -538,12 +548,26 @@
     });
   }
 
+  const POLICY_NOTE_GU =
+    "તમારી ગોપનીયતા અને સુરક્ષા માટે વેબસાઇટ પરથી પોલિસી PDF <strong>સીધી ડાઉનલોડ થતી નથી</strong>. નીચે વિગતો મોકલો — ચકાસણી બાદ અમે તમારી સત્તાવાર પોલિસી કોપી સીધી <strong>WhatsApp</strong> પર મોકલીશું.";
+  let origPolicyNoteHtml = null;
+
   function apply(lang) {
     const mode = lang === "gu" ? "gu" : "en";
     document.documentElement.lang = mode;
     document.title = PAGE_TITLES[mode];
     translateTextNodes(document.body, mode);
     translatePlaceholders(mode);
+    const policyNote = document.querySelector("#policy-request p");
+    if (policyNote) {
+      if (origPolicyNoteHtml === null) origPolicyNoteHtml = policyNote.innerHTML;
+      policyNote.innerHTML = mode === "gu" ? POLICY_NOTE_GU : origPolicyNoteHtml;
+    }
+    const mobBtn = document.getElementById("mobileMenuBtn");
+    if (mobBtn) mobBtn.setAttribute("aria-label", mode === "gu" ? "મેનૂ" : "Menu");
+    if (global.VidhikaTheme && typeof global.VidhikaTheme.syncLabels === "function") {
+      global.VidhikaTheme.syncLabels(mode);
+    }
   }
 
   global.VidhikaI18n = {

@@ -42,6 +42,20 @@
     }
   }
 
+  function syncLabels(lang) {
+    const btn = document.getElementById("themeToggleBtn");
+    if (!btn) return;
+    const on = document.body
+      ? document.body.classList.contains("theme-dark")
+      : document.documentElement.getAttribute("data-theme") === "dark";
+    const gu = (lang || document.documentElement.lang) === "gu";
+    const label = on
+      ? gu ? "લાઇટ મોડ ચાલુ કરો" : "Switch to Light Mode"
+      : gu ? "નાઇટ મોડ ચાલુ કરો" : "Switch to Night Mode";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
+
   function applyTheme(dark, save) {
     const on = Boolean(dark);
     document.documentElement.setAttribute("data-theme", on ? "dark" : "light");
@@ -58,10 +72,8 @@
     if (btn) {
       btn.innerHTML = on ? SUN_SVG : MOON_SVG;
       btn.setAttribute("aria-pressed", on ? "true" : "false");
-      const label = on ? "Switch to Light Mode" : "Switch to Night Mode";
-      btn.setAttribute("aria-label", label);
-      btn.setAttribute("title", label);
     }
+    syncLabels();
     syncLogos(on);
   }
 
@@ -104,6 +116,7 @@
     apply: (dark) => applyTheme(dark, false),
     toggle,
     syncLogos,
+    syncLabels,
     LIGHT_LOGO,
     DARK_LOGO,
   };

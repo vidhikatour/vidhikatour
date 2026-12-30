@@ -705,8 +705,9 @@ function renderRoutesTable(opts = {}) {
 
   tbody.querySelectorAll(".route-book-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.getElementById("pickupCity").value = btn.getAttribute("data-from");
-      document.getElementById("dropCity").value = btn.getAttribute("data-to");
+      const trCity = (val) => (currentLang === "gu" && window.VidhikaI18n ? window.VidhikaI18n.tr(val, "gu") : val);
+      document.getElementById("pickupCity").value = trCity(btn.getAttribute("data-from") || "");
+      document.getElementById("dropCity").value = trCity(btn.getAttribute("data-to") || "");
       document.getElementById("estKm").value = btn.getAttribute("data-km");
       document.getElementById("tripType").value = "oneway";
       toggleTripModeFields();
@@ -778,9 +779,10 @@ function renderPackages(opts = {}) {
 
   grid.querySelectorAll(".pkg-book-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const trCity = (val) => (currentLang === "gu" && window.VidhikaI18n ? window.VidhikaI18n.tr(val, "gu") : val);
       const pickupEl = document.getElementById("pickupCity");
-      if (pickupEl && !pickupEl.value.trim()) pickupEl.value = "Ahmedabad";
-      document.getElementById("dropCity").value = btn.getAttribute("data-pkg");
+      if (pickupEl && !pickupEl.value.trim()) pickupEl.value = trCity("Ahmedabad");
+      document.getElementById("dropCity").value = trCity(btn.getAttribute("data-pkg") || "");
       document.getElementById("tripType").value = "multiday";
       const daysInput = document.getElementById("tourDays");
       if (daysInput) daysInput.value = btn.getAttribute("data-days") || "2";
