@@ -294,33 +294,53 @@
         <section class="panel" id="panel-billing">
           <div class="invoice-grid">
             <form class="card" id="billForm">
-              <div class="card-header"><div><h3>Generate Bill or Driver Duty Slip</h3><p>Includes Owner name, assigned Driver, Car Plate &amp; Print / WhatsApp sharing.</p></div></div>
+              <div class="card-header"><div><h3>Generate Professional Bill / Duty Slip</h3><p>Creates a branded A4 PDF invoice, driver duty slip, or insurance quote with logo, itemized table &amp; signature block.</p></div></div>
               <div class="form-grid">
-                <div class="field"><label>Document Type</label><select id="bDocType" class="select"><option value="Taxi Trip Bill">Customer Taxi Bill</option><option value="Driver Duty Slip">Driver Duty Slip (Start/End KM)</option><option value="Insurance Quote Summary">Insurance Quote Summary</option></select></div>
+                <div class="field"><label>Document Type</label><select id="bDocType" class="select"><option value="Taxi Trip Bill">Customer Taxi Bill (Invoice)</option><option value="Driver Duty Slip">Driver Duty Slip (Start/End KM)</option><option value="Insurance Quote Summary">Insurance Quote Summary</option></select></div>
                 <div class="field"><label>Date</label><input id="bDate" type="date" class="input" /></div>
-                <div class="field full"><label>Select Driver &amp; Car</label><select id="bDriverSelect" class="select"></select></div>
+                <div class="field"><label>Invoice / Slip No.</label><input id="bInvNo" class="input" placeholder="Auto (e.g. VID-20261231-001)" /></div>
+                <div class="field"><label>Payment Mode / Status</label><select id="bPayMode" class="select"><option value="UPI / Cash">UPI / Cash</option><option value="UPI / Online">UPI / Online</option><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="Paid in Full">Paid in Full</option><option value="Payment Pending">Payment Pending</option></select></div>
+                <div class="field full"><label>Select Saved Driver &amp; Car (Quick Auto-Fill)</label><select id="bDriverSelect" class="select"></select></div>
+                <div class="field"><label>Car / Vehicle Name</label><input id="bCarName" class="input" placeholder="e.g. Maruti Swift Dzire AC" /></div>
+                <div class="field"><label>Car Number (Plate No.)</label><input id="bCarPlate" class="input" placeholder="e.g. GJ-27-AB-1234" style="text-transform:uppercase;" /></div>
+                <div class="field"><label>Driver Name</label><input id="bDriverName" class="input" placeholder="e.g. Pragnesh Sodhaparmar" /></div>
+                <div class="field"><label>Driver Phone</label><input id="bDriverPhone" class="input" placeholder="e.g. +91 7990776975" /></div>
                 <div class="field"><label>Client Name</label><input id="bClient" class="input" value="Rajesh Patel" /></div>
                 <div class="field"><label>Client Phone</label><input id="bPhone" class="input" value="+91 98250 11223" /></div>
-                <div class="field full"><label>Route / Policy Details</label><input id="bDesc" class="input" value="Ahmedabad → Surat (Maruti Ertiga)" /></div>
-                <div class="field"><label>Total KM / Qty</label><input id="bKm" type="number" class="input" value="265" /></div>
-                <div class="field"><label>Rate (₹/km or base)</label><input id="bRate" type="number" class="input" value="22" /></div>
-                <div class="field"><label>Toll / Parking / Add-on (₹)</label><input id="bExtras" type="number" class="input" value="350" /></div>
-                <div class="field"><label>Driver Allowance / Tax (₹)</label><input id="bAllow" type="number" class="input" value="300" /></div>
-                <div class="field full"><label>Advance Received (₹)</label><input id="bAdv" type="number" class="input" value="1000" /></div>
+                <div class="field"><label>Route / Policy Details</label><input id="bDesc" class="input" value="Ahmedabad → Surat" /></div>
+                <div class="field"><label>Pickup Time / Validity</label><input id="bTime" class="input" placeholder="e.g. 07:00 AM / 7 Days" /></div>
+                <div class="field"><label>Total KM / Qty</label><input id="bKm" type="number" class="input" value="265" min="0" /></div>
+                <div class="field"><label>Rate (₹/km or base)</label><input id="bRate" type="number" class="input" value="22" min="0" /></div>
+                <div class="field"><label>Toll / Parking / Add-on (₹)</label><input id="bExtras" type="number" class="input" value="350" min="0" /></div>
+                <div class="field"><label>Driver Allowance / Tax (₹)</label><input id="bAllow" type="number" class="input" value="300" min="0" /></div>
+                <div class="field"><label>Advance Received (₹)</label><input id="bAdv" type="number" class="input" value="1000" min="0" /></div>
+                <div class="field"><label>Notes / Extra Terms (Optional)</label><input id="bNotes" class="input" placeholder="e.g. AC Sedan · Night halt extra if applicable" /></div>
               </div>
-              <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+              <details class="bill-more-details" id="billMoreDetails">
+                <summary>+ More Manual Fields (Duty KM, Fuel, Owner, Address, Email)</summary>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="field"><label>Start Date &amp; Time (Duty Slip)</label><input id="bDutyStart" class="input" placeholder="e.g. 31 Dec 2026 · 07:00 AM" /></div>
+                  <div class="field"><label>End Date &amp; Time (Duty Slip)</label><input id="bDutyEnd" class="input" placeholder="e.g. 01 Jan 2027 · 08:30 PM" /></div>
+                  <div class="field"><label>Starting Odometer (KM)</label><input id="bStartKm" type="number" class="input" placeholder="Optional" min="0" /></div>
+                  <div class="field"><label>Closing Odometer (KM)</label><input id="bEndKm" type="number" class="input" placeholder="Optional" min="0" /></div>
+                  <div class="field"><label>Fuel / CNG Filled (₹)</label><input id="bFuel" type="number" class="input" placeholder="Optional" min="0" /></div>
+                  <div class="field"><label>Owner / Advisor Name</label><input id="bOwnerName" class="input" placeholder="Auto from Admin Settings" /></div>
+                  <div class="field"><label>Owner Phone / WhatsApp</label><input id="bOwnerPhone" class="input" placeholder="Auto from Admin Settings" /></div>
+                  <div class="field"><label>Office Email</label><input id="bEmail" class="input" placeholder="Auto from Admin Settings" /></div>
+                  <div class="field full"><label>Office Address</label><input id="bAddress" class="input" placeholder="Auto from Admin Settings" /></div>
+                </div>
+              </details>
+              <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-gold btn-sm" id="printBillBtn">Print / Save PDF</button>
+                <button type="button" class="btn btn-outline btn-sm" id="copyBillTextBtn">Copy Text</button>
                 <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" id="waBillBtn">Send to Client</a>
                 <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm" id="waDriverSlipBtn">Send to Driver</a>
               </div>
             </form>
 
-            <div class="bill-preview">
-              <div class="bill-bar"></div>
-              <h3>VIDHIKA</h3>
-              <small style="color:#5d626d;">INSURANCE | TOUR &amp; TRAVEL — Two Services, One Trusted Name</small>
-              <pre id="billPreviewText"></pre>
-              <small style="color:#666;">Thank you for choosing VIDHIKA! Keep this slip for your records.</small>
+            <div class="bill-preview-shell">
+              <div class="bill-preview-label">Live PDF Preview (A4 Print Layout)</div>
+              <div id="billPreviewSheet" class="bill-sheet-wrap"></div>
             </div>
           </div>
         </section>

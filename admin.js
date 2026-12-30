@@ -412,7 +412,7 @@ function renderDispatch(data) {
         if (linked) {
           linked.name = item.driverName || linked.name;
           linked.phone = item.driverPhone || linked.phone;
-          linked.carLabel = `${item.name} (${item.plateNo || ""})`;
+          linked.carLabel = item.plateNo ? `${item.name} (${item.plateNo})` : item.name;
         }
         window.VidhikaStore.saveData(store);
         showToast(`${item.name} & driver saved!`);
@@ -463,13 +463,54 @@ function renderDispatch(data) {
     renderAll();
   }));
 
-  // Refresh Bill driver selector
+  // Refresh Bill driver selector (hide unset/placeholder XX plate numbers, allow full manual entry)
   const bSel = document.getElementById("bDriverSelect");
   if (bSel) {
     const prev = bSel.value;
-    bSel.innerHTML = data.drivers.map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.phone)}) — ${esc(d.carLabel)}</option>`).join("");
-    if (data.drivers.some((d) => d.id === prev)) bSel.value = prev;
+    bSel.innerHTML =
+      `<option value="">— Custom / Manual Entry (Type Below) —</option>` +
+      data.drivers
+        .map((d) => {
+          const cleanCar = String(d.carLabel || "").replace(/\s*\([^)]*XX[^)]*\)/gi, "").replace(/\bGJ[\s-]*XX[\s-]*XX[\s-]*XXXX\b/gi, "").trim() || "Swift Dzire / Ertiga";
+          return `<option value="${esc(d.id)}">${esc(d.name)}${d.phone ? ` (${esc(d.phone)})` : ""} — ${esc(cleanCar)}</option>`;
+        })
+        .join("");
+    if (prev && data.drivers.some((d) => d.id === prev)) {
+      bSel.value = prev;
+    } else if (!prev && data.drivers[0] && !document.getElementById("bCarName")?.value && !document.getElementById("bDriverName")?.value) {
+      bSel.value = data.drivers[0].id;
+      syncBillDriverFields(true);
+    }
   }
+}
+
+function syncBillDriverFields(onlyIfEmpty) {
+  const data = window.VidhikaStore.loadData();
+  const s = data.settings || {};
+  const bSel = document.getElementById("bDriverSelect");
+  const drvId = bSel?.value;
+  if (!drvId) return;
+  const drv = data.drivers.find((d) => d.id === drvId);
+  if (!drv) return;
+  const rawCar = String(drv.carLabel || "");
+  const plateMatch = rawCar.match(/\(([^)]+)\)/);
+  const rawPlate = plateMatch ? plateMatch[1].trim() : "";
+  const cleanPlate = /XX/i.test(rawPlate) ? "" : rawPlate;
+  const fleetMatch = data.fleet?.find((f) => f.id === drv.carId);
+  const fleetPlate = fleetMatch?.plateNo && !/XX/i.test(fleetMatch.plateNo) ? fleetMatch.plateNo.trim() : "";
+  const finalPlate = cleanPlate || fleetPlate;
+  const carName = rawCar.replace(/\s*\([^)]*\)/g, "").trim() || (fleetMatch?.name || "Maruti Swift Dzire AC");
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (onlyIfEmpty && el.value.trim()) return;
+    el.value = val;
+  };
+  setVal("bCarName", carName);
+  setVal("bCarPlate", finalPlate);
+  setVal("bDriverName", drv.name || s.ownerName || "");
+  setVal("bDriverPhone", drv.phone || s.ownerPhone || "");
 }
 
 function renderPolicies(data) {
@@ -560,58 +601,378 @@ function renderPolicies(data) {
   }));
 }
 
-function updateBillPreview() {
+function cleanBillCarLabel(label) {
+  return (
+    String(label || "")
+      .replace(/\s*\([^)]*XX[^)]*\)/gi, "")
+      .replace(/\bGJ[\s-]*XX[\s-]*XX[\s-]*XXXX\b/gi, "")
+      .trim() || "Swift Dzire / Ertiga AC"
+  );
+}
+
+function formatBillDate(iso) {
+  if (!iso) return "";
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${m[3]} ${months[Math.max(0, Number(m[2]) - 1)] || m[2]} ${m[1]}`;
+}
+
+function formatINR(num) {
+  const n = Number(num || 0);
+  return `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function amountInWordsINR(value) {
+  const n = Math.round(Math.max(0, Number(value || 0)));
+  if (n === 0) return "Rupees Zero Only";
+  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  const twoDigits = (x) => (x < 20 ? ones[x] : `${tens[Math.floor(x / 10)]}${x % 10 ? " " + ones[x % 10] : ""}`);
+  const threeDigits = (x) => {
+    const h = Math.floor(x / 100);
+    const r = x % 100;
+    return `${h ? ones[h] + " Hundred" + (r ? " " : "") : ""}${r ? twoDigits(r) : ""}`;
+  };
+  let rem = n;
+  const crore = Math.floor(rem / 10000000); rem %= 10000000;
+  const lakh = Math.floor(rem / 100000); rem %= 100000;
+  const thousand = Math.floor(rem / 1000); rem %= 1000;
+  const parts = [];
+  if (crore) parts.push(`${twoDigits(crore)} Crore`);
+  if (lakh) parts.push(`${twoDigits(lakh)} Lakh`);
+  if (thousand) parts.push(`${twoDigits(thousand)} Thousand`);
+  if (rem) parts.push(threeDigits(rem));
+  return `Rupees ${parts.join(" ")} Only`;
+}
+
+function getBillModel() {
   const data = window.VidhikaStore.loadData();
-  const s = data.settings;
+  const s = data.settings || {};
+  const val = (id) => (document.getElementById(id)?.value || "").trim();
   const type = document.getElementById("bDocType").value;
-  const date = document.getElementById("bDate").value;
+  const dateRaw = val("bDate");
+  const dateFmt = formatBillDate(dateRaw);
+  const invRaw = val("bInvNo");
+  const dateCode = (dateRaw || "").replace(/-/g, "") || "20261231";
+  const prefix = type === "Driver Duty Slip" ? "DS" : type === "Insurance Quote Summary" ? "INS" : "INV";
+  const invNo = invRaw || `VID-${prefix}-${dateCode}`;
+  const payMode = document.getElementById("bPayMode")?.value || "UPI / Cash";
+  const timeVal = val("bTime");
+  const notes = val("bNotes");
+
   const drvId = document.getElementById("bDriverSelect")?.value;
-  const drv = data.drivers.find((d) => d.id === drvId) || data.drivers[0] || { name: "Driver", phone: "", carLabel: "Swift Dzire / Ertiga" };
-  const client = document.getElementById("bClient").value;
-  const phone = document.getElementById("bPhone").value;
-  const desc = document.getElementById("bDesc").value;
-  const km = Number(document.getElementById("bKm").value || 0);
-  const rate = Number(document.getElementById("bRate").value || 0);
-  const extras = Number(document.getElementById("bExtras").value || 0);
-  const allow = Number(document.getElementById("bAllow").value || 0);
-  const adv = Number(document.getElementById("bAdv").value || 0);
+  const drv = drvId ? data.drivers.find((d) => d.id === drvId) : null;
+  const fallbackCarLabel = drv ? cleanBillCarLabel(drv.carLabel) : "Maruti Swift Dzire AC";
+  const rawCarName = val("bCarName");
+  const rawCarPlate = val("bCarPlate").toUpperCase();
+  const carLabel = rawCarName || fallbackCarLabel;
+  const carPlate = rawCarPlate && !/XX/i.test(rawCarPlate) ? rawCarPlate : (rawCarPlate || "");
+
+  const ownerName = val("bOwnerName") || s.ownerName || "Pragnesh Sodhaparmar";
+  const ownerPhone = val("bOwnerPhone") || s.ownerPhone || s.phoneDisplay || "+91 7990776975";
+  const email = val("bEmail") || s.email || "info@vidhikaservices.com";
+  const defaultAddr = window.VidhikaStore.cleanAddress ? window.VidhikaStore.cleanAddress(s.address) : (s.address || "Gujarat, India");
+  const address = val("bAddress") || defaultAddr;
+
+  const driverName = val("bDriverName") || drv?.name || ownerName;
+  const driverPhone = val("bDriverPhone") || drv?.phone || ownerPhone;
+
+  const client = val("bClient") || "Valued Customer";
+  const phone = val("bPhone");
+  const desc = val("bDesc");
+  const km = Math.max(0, Number(document.getElementById("bKm").value || 0));
+  const rate = Math.max(0, Number(document.getElementById("bRate").value || 0));
+  const extras = Math.max(0, Number(document.getElementById("bExtras").value || 0));
+  const allow = Math.max(0, Number(document.getElementById("bAllow").value || 0));
+  const adv = Math.max(0, Number(document.getElementById("bAdv").value || 0));
+
+  const dutyStart = val("bDutyStart");
+  const dutyEnd = val("bDutyEnd");
+  const startKmRaw = val("bStartKm");
+  const endKmRaw = val("bEndKm");
+  const startKm = startKmRaw !== "" ? Math.max(0, Number(startKmRaw)) : null;
+  const endKm = endKmRaw !== "" ? Math.max(0, Number(endKmRaw)) : null;
+  const runKm = startKm !== null && endKm !== null && endKm >= startKm ? endKm - startKm : null;
+  const fuelRaw = val("bFuel");
+  const fuel = fuelRaw !== "" ? Math.max(0, Number(fuelRaw)) : 0;
 
   const sub = km * rate;
   const gross = sub + extras + allow;
   const balance = gross - adv;
 
-  const text = type === "Driver Duty Slip"
-    ? `Document: DRIVER DUTY SLIP\n` +
-      `Date: ${date}\n` +
-      `Owner: ${s.ownerName || "Owner"} (${s.ownerPhone || s.phoneDisplay})\n` +
-      `Driver: ${drv.name} (${drv.phone})\n` +
-      `Car: ${drv.carLabel}\n` +
-      `--------------------------------\n` +
-      `Client: ${client} (${phone})\n` +
-      `Route: ${desc}\n` +
-      `Start KM: ___________   End KM: ___________\n` +
-      `Total KM: ___________   Fuel/CNG: _________\n` +
-      `Toll/Parking: _________  Night: ___________\n` +
-      `Advance Given: ₹${adv.toLocaleString("en-IN")}\n` +
-      `Driver Sign: __________  Client Sign: ______`
-    : `Document: ${type}\n` +
-      `Date: ${date}\n` +
-      `Owner: ${s.ownerName || "Owner"} (${s.ownerPhone || s.phoneDisplay})\n` +
-      `Driver / Car: ${drv.name} · ${drv.carLabel}\n` +
-      `Client: ${client} (${phone})\n` +
-      `Details: ${desc}\n` +
-      `--------------------------------\n` +
-      `Base Charge (${km} × ₹${rate}): ₹${sub.toLocaleString("en-IN")}\n` +
-      `Toll / Parking / Add-on: ₹${extras.toLocaleString("en-IN")}\n` +
-      `Allowance / Tax: ₹${allow.toLocaleString("en-IN")}\n` +
-      `Total Amount: ₹${gross.toLocaleString("en-IN")}\n` +
-      `Advance Received: -₹${adv.toLocaleString("en-IN")}\n` +
-      `Balance Due: ₹${balance.toLocaleString("en-IN")}`;
+  const rawLogo = data.media?.logo || "assets/logo.webp?v=2";
+  const logoSrc = /^data:|^https?:\/\//i.test(rawLogo)
+    ? rawLogo
+    : new URL(rawLogo, window.location.href).href;
 
-  document.getElementById("billPreviewText").textContent = text;
-  document.getElementById("waBillBtn").href = `https://wa.me/${cleanPhone(phone)}?text=${encodeURIComponent(`VIDHIKA — ${type}\n\n${text}`)}`;
+  return {
+    type,
+    dateRaw,
+    dateFmt,
+    invNo,
+    payMode,
+    timeVal,
+    notes,
+    ownerName,
+    ownerPhone,
+    email,
+    address,
+    logoSrc,
+    driverName,
+    driverPhone,
+    carLabel,
+    carPlate,
+    dutyStart,
+    dutyEnd,
+    startKm,
+    endKm,
+    runKm,
+    fuel,
+    client,
+    phone,
+    desc,
+    km,
+    rate,
+    extras,
+    allow,
+    adv,
+    sub,
+    gross,
+    balance,
+  };
+}
+
+function renderBillSheetHtml(m) {
+  const isDuty = m.type === "Driver Duty Slip";
+  const isIns = m.type === "Insurance Quote Summary";
+  const badge = isDuty ? "DRIVER DUTY SLIP" : isIns ? "INSURANCE QUOTATION" : "TAX / TRIP INVOICE";
+  const bizUnit = isIns ? "VIDHIKA Insurance" : "VIDHIKA Tour & Travel";
+  const statusCls = m.balance <= 0 && m.gross > 0 ? "bill-status-paid" : m.adv > 0 ? "bill-status-adv" : "bill-status-due";
+  const statusText = m.balance <= 0 && m.gross > 0 ? "PAID IN FULL" : m.adv > 0 ? "ADVANCE PAID" : isIns ? "QUOTE VALID" : "PAYMENT DUE";
+
+  const bodyHtml = isDuty
+    ? `
+      <div class="bill-log-grid">
+        <div class="bill-log-box"><div class="bill-log-label">Start Date &amp; Time</div><div class="bill-log-val">${esc(m.dutyStart || `${m.dateFmt}${m.timeVal ? ` · ${m.timeVal}` : ""}`)}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">End Date &amp; Time</div><div class="bill-log-val">${esc(m.dutyEnd)}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Starting Odometer (KM)</div><div class="bill-log-val">${m.startKm !== null ? `${m.startKm.toLocaleString("en-IN")} km` : ""}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Closing Odometer (KM)</div><div class="bill-log-val">${m.endKm !== null ? `${m.endKm.toLocaleString("en-IN")} km` : ""}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Total Run (KM) / Days</div><div class="bill-log-val">${m.runKm !== null ? `${m.runKm.toLocaleString("en-IN")} km` : (m.km ? `${m.km.toLocaleString("en-IN")} km (est.)` : "")}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Toll / Parking Paid (₹)</div><div class="bill-log-val">${m.extras ? esc(formatINR(m.extras)) : ""}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Fuel / CNG Filled (₹)</div><div class="bill-log-val">${m.fuel ? esc(formatINR(m.fuel)) : ""}</div></div>
+        <div class="bill-log-box"><div class="bill-log-label">Night Halt / Allowance (₹)</div><div class="bill-log-val">${m.allow ? esc(formatINR(m.allow)) : ""}</div></div>
+      </div>
+      <div class="bill-info-card" style="margin-bottom:14px;">
+        <div class="bill-info-kicker">Route &amp; Special Instructions</div>
+        <div class="bill-info-main" style="font-size:0.84rem;">${esc(m.desc || "As confirmed with client")}</div>
+        ${m.notes ? `<div class="bill-info-line">${esc(m.notes)}</div>` : ""}
+      </div>
+      <div class="bill-totals" style="max-width:340px;margin-left:auto;">
+        <div class="bill-tot-row"><span>Advance Cash Given</span><span>${esc(formatINR(m.adv))}</span></div>
+        <div class="bill-tot-row bill-tot-bal"><span>Est. Trip Balance</span><span>${esc(formatINR(Math.max(0, m.balance)))}</span></div>
+      </div>
+      <div class="bill-sign-3">
+        <div><div class="bill-sign-line">Guest / Client Signature</div><div class="bill-sign-sub">${esc(m.client)}</div></div>
+        <div><div class="bill-sign-line">Driver Signature</div><div class="bill-sign-sub">${esc(m.driverName)}</div></div>
+        <div><div class="bill-sign-line">Authorized Signatory</div><div class="bill-sign-sub">${esc(bizUnit)}</div></div>
+      </div>`
+    : `
+      <div class="bill-table-wrap">
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th class="ctr" style="width:36px;">#</th>
+              <th>Particulars / Description</th>
+              <th class="num" style="width:82px;">${isIns ? "Qty" : "KM / Qty"}</th>
+              <th class="num" style="width:96px;">Rate (₹)</th>
+              <th class="num" style="width:108px;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="ctr">1</td>
+              <td>
+                <div class="bill-item-title">${isIns ? "Motor Insurance Base Premium" : "Vehicle Hire / Base Trip Charge"}</div>
+                <div class="bill-item-sub">${esc(m.desc || m.carLabel)}${m.carPlate ? ` · ${esc(m.carPlate)}` : ""}${m.timeVal ? ` · ${isIns ? "Validity" : "Pickup"}: ${esc(m.timeVal)}` : ""}</div>
+              </td>
+              <td class="num">${m.km.toLocaleString("en-IN")}${isIns ? "" : " km"}</td>
+              <td class="num">${m.rate.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="num"><strong>${esc(formatINR(m.sub))}</strong></td>
+            </tr>
+            ${m.extras > 0 ? `
+            <tr>
+              <td class="ctr">2</td>
+              <td>
+                <div class="bill-item-title">${isIns ? "Add-on Covers (Zero-Dep / RTI / Engine)" : "Toll, State Tax &amp; Parking Charges"}</div>
+                <div class="bill-item-sub">${isIns ? "Selected optional protection covers" : "Actual route toll &amp; parking receipts"}</div>
+              </td>
+              <td class="num">1</td>
+              <td class="num">${m.extras.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="num"><strong>${esc(formatINR(m.extras))}</strong></td>
+            </tr>` : ""}
+            ${m.allow > 0 ? `
+            <tr>
+              <td class="ctr">${m.extras > 0 ? 3 : 2}</td>
+              <td>
+                <div class="bill-item-title">${isIns ? "GST / Statutory Taxes" : "Driver Allowance / Night Charge"}</div>
+                <div class="bill-item-sub">${isIns ? "Applicable policy taxes" : "Outstation / night duty allowance"}</div>
+              </td>
+              <td class="num">1</td>
+              <td class="num">${m.allow.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="num"><strong>${esc(formatINR(m.allow))}</strong></td>
+            </tr>` : ""}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bill-summary-grid">
+        <div>
+          <div class="bill-words-box">
+            <strong>Amount in Words</strong>
+            ${esc(amountInWordsINR(m.balance > 0 ? m.balance : m.gross))}
+          </div>
+          <ul class="bill-terms">
+            ${isIns
+              ? `<li>Quote subject to final insurer inspection &amp; NCB verification.</li><li>Policy copy is shared directly on WhatsApp after issuance.</li>`
+              : `<li>Thank you for travelling with VIDHIKA AC Taxi Service.</li><li>Toll, parking &amp; waiting charges are billed as applicable.</li>`}
+            ${m.notes ? `<li>${esc(m.notes)}</li>` : `<li>For booking or claim help: ${esc(m.ownerPhone)}</li>`}
+          </ul>
+        </div>
+        <div class="bill-totals">
+          <div class="bill-tot-row"><span>Subtotal</span><span>${esc(formatINR(m.sub))}</span></div>
+          ${m.extras > 0 ? `<div class="bill-tot-row"><span>${isIns ? "Add-on Covers" : "Toll / Parking"}</span><span>${esc(formatINR(m.extras))}</span></div>` : ""}
+          ${m.allow > 0 ? `<div class="bill-tot-row"><span>${isIns ? "GST / Taxes" : "Allowance / Tax"}</span><span>${esc(formatINR(m.allow))}</span></div>` : ""}
+          <div class="bill-tot-row bill-tot-grand"><span>Total Amount</span><span>${esc(formatINR(m.gross))}</span></div>
+          <div class="bill-tot-row"><span>Advance Received</span><span>- ${esc(formatINR(m.adv))}</span></div>
+          <div class="bill-tot-row ${m.balance <= 0 ? "bill-tot-paid" : "bill-tot-bal"}">
+            <span>${m.balance <= 0 ? "Balance (Paid)" : "Balance Due"}</span>
+            <span>${esc(formatINR(Math.max(0, m.balance)))}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bill-sign-row">
+        <div>
+          <div style="font-size:0.74rem;font-weight:700;color:#111318;">Payment Mode: ${esc(m.payMode)}</div>
+          <div style="font-size:0.7rem;color:#5f6572;margin-top:3px;">Computer-generated ${isIns ? "quotation" : "trip invoice"} · Please retain for your records.</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="bill-sign-line">For ${esc(bizUnit)}</div>
+          <div class="bill-sign-sub">${esc(m.ownerName)} · Authorized Signatory</div>
+        </div>
+      </div>`;
+
+  return `
+    <div class="bill-sheet">
+      <div class="bill-top-stripe"></div>
+      <div class="bill-inner">
+        <div class="bill-head">
+          <div class="bill-brand">
+            <img src="${esc(m.logoSrc)}" alt="VIDHIKA Logo" class="bill-logo" />
+            <div>
+              <div class="bill-brand-name">VIDHIKA</div>
+              <div class="bill-brand-sub">Insurance · Tour &amp; Travel</div>
+              <div class="bill-brand-meta">
+                ${esc(m.address)}<br />
+                Tel / WhatsApp: <strong>${esc(m.ownerPhone)}</strong><br />
+                ${esc(m.email)} · @vidhika_tour
+              </div>
+            </div>
+          </div>
+          <div class="bill-doc-meta">
+            <div class="bill-doc-badge">${badge}</div>
+            <div class="bill-meta-lines">
+              <div>${isDuty ? "Slip No." : isIns ? "Quote No." : "Invoice No."}: <strong>${esc(m.invNo)}</strong></div>
+              <div>Date: <strong>${esc(m.dateFmt)}</strong></div>
+            </div>
+            ${isDuty ? "" : `<span class="bill-status-pill ${statusCls}">${statusText}</span>`}
+          </div>
+        </div>
+
+        <div class="bill-info-grid">
+          <div class="bill-info-card">
+            <div class="bill-info-kicker">${isDuty ? "Passenger / Client" : isIns ? "Proposer / Policy Holder" : "Billed To"}</div>
+            <div class="bill-info-main">${esc(m.client)}</div>
+            ${m.phone ? `<div class="bill-info-line">Phone: ${esc(m.phone)}</div>` : ""}
+            <div class="bill-info-line">${esc(m.desc || (isIns ? "Motor Insurance Advisory" : "Taxi Trip Service"))}</div>
+            ${isIns && m.carPlate ? `<div class="bill-plate-badge">${esc(m.carPlate)}</div>` : ""}
+            ${m.timeVal ? `<div class="bill-info-line">${isIns ? "Quote Validity" : "Pickup Time"}: ${esc(m.timeVal)}</div>` : ""}
+          </div>
+          <div class="bill-info-card">
+            <div class="bill-info-kicker">${isIns ? "Advisor Details" : "Service &amp; Vehicle"}</div>
+            ${isIns
+              ? `<div class="bill-info-main">${esc(m.ownerName)}</div>
+                 <div class="bill-info-line">Motor &amp; Taxi Insurance Advisory</div>
+                 <div class="bill-info-line">Contact: ${esc(m.ownerPhone)}</div>`
+              : `<div class="bill-info-main">${esc(m.carLabel)}</div>
+                 ${m.carPlate ? `<div class="bill-plate-badge">${esc(m.carPlate)}</div>` : ""}
+                 <div class="bill-info-line">Driver: ${esc(m.driverName)}${m.driverPhone ? ` (${esc(m.driverPhone)})` : ""}</div>
+                 <div class="bill-info-line">Owner: ${esc(m.ownerName)}</div>`}
+            ${!isDuty ? `<div class="bill-info-line">Payment: ${esc(m.payMode)}</div>` : ""}
+          </div>
+        </div>
+
+        ${bodyHtml}
+      </div>
+      <div class="bill-foot-strip">
+        <span><strong>VIDHIKA</strong> — Two Services, One Trusted Name</span>
+        <span>vidhikatour.pages.dev · ${esc(m.ownerPhone)}</span>
+      </div>
+    </div>`;
+}
+
+function buildBillWhatsAppText(m) {
+  if (m.type === "Driver Duty Slip") {
+    return (
+      `VIDHIKA — DRIVER DUTY SLIP\n` +
+      `Slip No: ${m.invNo} | Date: ${m.dateFmt}\n` +
+      `Owner: ${m.ownerName} (${m.ownerPhone})\n` +
+      `Driver: ${m.driverName} (${m.driverPhone})\n` +
+      `Car: ${m.carLabel}${m.carPlate ? ` (${m.carPlate})` : ""}\n` +
+      `Client: ${m.client}${m.phone ? ` (${m.phone})` : ""}\n` +
+      `Route: ${m.desc}${m.timeVal ? ` | Pickup: ${m.timeVal}` : ""}\n` +
+      `────────────────\n` +
+      `Start: ${m.dutyStart || "________"}  End: ${m.dutyEnd || "________"}\n` +
+      `Start KM: ${m.startKm !== null ? m.startKm : "________"}  End KM: ${m.endKm !== null ? m.endKm : "________"}\n` +
+      `Total KM: ${m.runKm !== null ? m.runKm : (m.km || "________")}  Fuel/CNG: ${m.fuel ? formatINR(m.fuel) : "________"}\n` +
+      `Toll/Parking: ${m.extras ? formatINR(m.extras) : "________"}\n` +
+      `Advance Given: ${formatINR(m.adv)}\n` +
+      `Est. Balance: ${formatINR(Math.max(0, m.balance))}`
+    );
+  }
+  return (
+    `VIDHIKA — ${m.type.toUpperCase()}\n` +
+    `${m.type === "Insurance Quote Summary" ? "Quote" : "Invoice"} No: ${m.invNo} | Date: ${m.dateFmt}\n` +
+    `Owner: ${m.ownerName} (${m.ownerPhone})\n` +
+    (m.type === "Insurance Quote Summary"
+      ? `Advisor: ${m.ownerName} · VIDHIKA Insurance\n` + (m.carPlate ? `Vehicle No: ${m.carPlate}\n` : "")
+      : `Vehicle: ${m.carLabel}${m.carPlate ? ` (${m.carPlate})` : ""}\nDriver: ${m.driverName}${m.driverPhone ? ` (${m.driverPhone})` : ""}\n`) +
+    `Client: ${m.client}${m.phone ? ` (${m.phone})` : ""}\n` +
+    `Details: ${m.desc}\n` +
+    `────────────────\n` +
+    `Base (${m.km} × ₹${m.rate}): ${formatINR(m.sub)}\n` +
+    (m.extras > 0 ? `Toll / Add-on: ${formatINR(m.extras)}\n` : "") +
+    (m.allow > 0 ? `Allowance / Tax: ${formatINR(m.allow)}\n` : "") +
+    `Total Amount: ${formatINR(m.gross)}\n` +
+    `Advance Received: -${formatINR(m.adv)}\n` +
+    `Balance Due: ${formatINR(Math.max(0, m.balance))}\n` +
+    `Payment Mode: ${m.payMode}\n\n` +
+    `Thank you for choosing VIDHIKA!\nhttps://vidhikatour.pages.dev`
+  );
+}
+
+let latestBillText = "";
+
+function updateBillPreview() {
+  const m = getBillModel();
+  const sheet = document.getElementById("billPreviewSheet");
+  if (sheet) sheet.innerHTML = renderBillSheetHtml(m);
+  latestBillText = buildBillWhatsAppText(m);
+  const waBill = document.getElementById("waBillBtn");
+  if (waBill) waBill.href = `https://wa.me/${cleanPhone(m.phone)}?text=${encodeURIComponent(latestBillText)}`;
   const drvBtn = document.getElementById("waDriverSlipBtn");
-  if (drvBtn) drvBtn.href = `https://wa.me/${cleanPhone(drv.phone)}?text=${encodeURIComponent(`VIDHIKA DUTY SLIP\n\n${text}`)}`;
+  if (drvBtn) drvBtn.href = `https://wa.me/${cleanPhone(m.driverPhone)}?text=${encodeURIComponent(latestBillText)}`;
 }
 
 function renderFinance(data) {
@@ -1130,8 +1491,8 @@ document.addEventListener("DOMContentLoaded", () => {
     updateBillPreview();
   });
 
-  // Default dates
-  const today = new Date().toISOString().split("T")[0];
+  // Default dates in India time (Asia/Kolkata)
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   document.getElementById("bDate").value = today;
   document.getElementById("fnDate").value = today;
   document.getElementById("polExp").value = today;
@@ -1259,7 +1620,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name: driverName,
       phone: driverPhone,
       carId: id,
-      carLabel: `${name} (${plateNo})`,
+      carLabel: plateNo ? `${name} (${plateNo})` : name,
       status: "Free",
     });
     if (!window.VidhikaStore.saveData(s)) {
@@ -1361,26 +1722,116 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAll();
   });
 
-  // Bill generator live preview + print
-  ["bDocType", "bDate", "bDriverSelect", "bClient", "bPhone", "bDesc", "bKm", "bRate", "bExtras", "bAllow", "bAdv"].forEach((id) => {
+  // Bill generator live preview + Copy + A4 Print / Save PDF
+  document.getElementById("bDriverSelect")?.addEventListener("change", () => {
+    syncBillDriverFields(false);
+    updateBillPreview();
+  });
+  [
+    "bDocType", "bDate", "bInvNo", "bPayMode",
+    "bCarName", "bCarPlate", "bDriverName", "bDriverPhone",
+    "bClient", "bPhone", "bDesc", "bTime",
+    "bKm", "bRate", "bExtras", "bAllow", "bAdv", "bNotes",
+    "bDutyStart", "bDutyEnd", "bStartKm", "bEndKm", "bFuel",
+    "bOwnerName", "bOwnerPhone", "bEmail", "bAddress",
+  ].forEach((id) => {
     document.getElementById(id)?.addEventListener("input", updateBillPreview);
     document.getElementById(id)?.addEventListener("change", updateBillPreview);
   });
+  document.getElementById("copyBillTextBtn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(latestBillText);
+      showToast("Bill text copied for WhatsApp!");
+    } catch {
+      showToast("Copy failed — select text manually");
+    }
+  });
   document.getElementById("printBillBtn").addEventListener("click", () => {
-    const txt = document.getElementById("billPreviewText").textContent;
-    const w = window.open("", "_blank", "width=620,height=680");
-    if (!w) return;
+    const m = getBillModel();
+    const safeFile = `VIDHIKA-${m.invNo}-${m.client}`.replace(/[^a-zA-Z0-9-]+/g, "-").replace(/-+/g, "-").slice(0, 64);
+    const sheetHtml = renderBillSheetHtml(m);
+    const printCss = `
+      @page { size: A4 portrait; margin: 10mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { margin: 0; padding: 0; background: #fff; color: #16181f; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+      body { padding: 4px; }
+      .bill-sheet { max-width: 790px; margin: 0 auto; border: 1px solid #dfd7c7; border-radius: 10px; overflow: hidden; background: #fff; }
+      .bill-top-stripe { height: 8px; background: linear-gradient(90deg, #111318 0 60%, #e0a300 60% 100%); }
+      .bill-inner { padding: 28px 30px 22px; }
+      .bill-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding-bottom: 18px; border-bottom: 1.5px solid #ebe4d6; }
+      .bill-brand { display: flex; align-items: flex-start; gap: 14px; }
+      .bill-logo { height: 58px; width: auto; max-width: 148px; object-fit: contain; display: block; flex-shrink: 0; }
+      .bill-brand-name { font-size: 1.3rem; font-weight: 900; letter-spacing: 0.03em; color: #111318; line-height: 1.1; }
+      .bill-brand-sub { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #a17400; margin-top: 2px; }
+      .bill-brand-meta { font-size: 0.78rem; color: #4d5360; margin-top: 6px; line-height: 1.45; }
+      .bill-doc-meta { text-align: right; flex-shrink: 0; }
+      .bill-doc-badge { display: inline-block; background: #111318; color: #f5b301; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 13px; border-radius: 6px; border: 1px solid #f5b301; }
+      .bill-meta-lines { margin-top: 10px; font-size: 0.8rem; color: #4d5360; display: grid; gap: 3px; }
+      .bill-meta-lines strong { color: #111318; font-weight: 700; }
+      .bill-status-pill { display: inline-block; margin-top: 7px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+      .bill-status-paid { background: #e8f7ef; color: #146c43; border: 1px solid #b6e3c8; }
+      .bill-status-adv { background: #fff4d6; color: #8c6200; border: 1px solid #efd382; }
+      .bill-status-due { background: #fdecec; color: #9c2222; border: 1px solid #f1c0c0; }
+      .bill-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+      .bill-info-card { background: #faf7f0; border: 1px solid #e7dfd0; border-radius: 10px; padding: 13px 15px; }
+      .bill-info-kicker { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #9a6e00; margin-bottom: 5px; }
+      .bill-info-main { font-size: 0.96rem; font-weight: 800; color: #111318; }
+      .bill-info-line { font-size: 0.8rem; color: #454b56; margin-top: 3px; word-break: break-word; }
+      .bill-table-wrap { border: 1px solid #e4dccd; border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+      .bill-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+      .bill-table th { background: #111318; color: #fff; font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; padding: 10px 12px; font-weight: 700; text-align: left; }
+      .bill-table td { padding: 11px 12px; border-bottom: 1px solid #eee7d8; color: #1e222b; vertical-align: top; }
+      .bill-table tr:last-child td { border-bottom: 0; }
+      .bill-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .bill-table .ctr { text-align: center; }
+      .bill-item-title { font-weight: 700; color: #111318; }
+      .bill-item-sub { font-size: 0.74rem; color: #5f6572; margin-top: 2px; }
+      .bill-summary-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 16px; align-items: start; margin-top: 8px; }
+      .bill-words-box { background: #faf7f0; border: 1px dashed #d8ceb8; border-radius: 9px; padding: 10px 13px; font-size: 0.78rem; color: #363c46; }
+      .bill-words-box strong { display: block; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9a6e00; margin-bottom: 3px; }
+      .bill-terms { margin-top: 12px; font-size: 0.73rem; color: #5b616e; padding-left: 16px; display: grid; gap: 3px; }
+      .bill-totals { border: 1px solid #e4dccd; border-radius: 10px; overflow: hidden; }
+      .bill-tot-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 0.82rem; border-bottom: 1px solid #eee7d8; font-variant-numeric: tabular-nums; }
+      .bill-tot-row:last-child { border-bottom: 0; }
+      .bill-tot-grand { background: #111318; color: #fff; font-weight: 800; font-size: 0.92rem; }
+      .bill-tot-grand span:last-child { color: #f5b301; }
+      .bill-tot-bal { background: #fff4d6; color: #111318; font-weight: 900; font-size: 0.92rem; }
+      .bill-tot-paid { background: #e8f7ef; color: #146c43; font-weight: 900; font-size: 0.9rem; }
+      .bill-log-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+      .bill-log-box { border: 1px solid #d9d0be; border-radius: 8px; padding: 10px 12px; background: #fff; min-height: 56px; }
+      .bill-log-label { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #7a5c00; }
+      .bill-log-val { font-size: 0.88rem; font-weight: 700; color: #111318; margin-top: 8px; min-height: 20px; border-bottom: 1px dotted #c5bba5; }
+      .bill-sign-row { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; align-items: end; margin-top: 26px; padding-top: 16px; border-top: 1.5px solid #ebe4d6; }
+      .bill-sign-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; padding-top: 16px; border-top: 1.5px solid #ebe4d6; text-align: center; }
+      .bill-sign-line { border-top: 1px solid #2b2f38; padding-top: 6px; margin-top: 34px; font-size: 0.76rem; font-weight: 700; color: #111318; }
+      .bill-sign-sub { font-size: 0.7rem; color: #636976; }
+      .bill-foot-strip { background: #111318; color: #d8dce4; padding: 10px 30px; font-size: 0.72rem; display: flex; justify-content: space-between; gap: 10px; }
+      .bill-foot-strip strong { color: #f5b301; }
+      .bill-plate-badge { display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 5px; background: #fff4d6; border: 1.2px solid #d49d00; color: #111318; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+      .print-toolbar { max-width: 790px; margin: 12px auto 0; text-align: right; font-size: 0.76rem; color: #666; }
+      @media print { .print-toolbar { display: none; } body { padding: 0; } .bill-sheet { border: 0; border-radius: 0; max-width: 100%; } }
+    `;
+    const w = window.open("", "_blank", "width=880,height=920");
+    if (!w) { showToast("Allow popups to print / save PDF"); return; }
     w.document.open();
     w.document.write(
-      "<!DOCTYPE html><html><head><title>VIDHIKA Bill</title>" +
-        "<style>body{font-family:system-ui,sans-serif;padding:32px;color:#111;}.bar{height:6px;background:repeating-linear-gradient(90deg,#f5b301 0 16px,#111 16px 32px);margin-bottom:20px;}pre{background:#faf7f0;border:1px solid #e5dfd2;padding:18px;border-radius:10px;white-space:pre-wrap;font-family:inherit;line-height:1.8;}<\/style>" +
-        "<\/head><body><div class=\"bar\"></div><h1 style=\"margin:0;\">VIDHIKA</h1><small>INSURANCE | TOUR &amp; TRAVEL</small>" +
-        `<pre>${esc(txt)}</pre><small>Thank you for your business!</small>` +
-        "<\/body><\/html>"
+      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>${esc(safeFile)}</title><style>${printCss}</style></head>` +
+      `<body>${sheetHtml}<div class="print-toolbar">Tip: In print dialog choose <strong>Save as PDF</strong> &amp; enable <strong>Background graphics</strong>.</div></body></html>`
     );
     w.document.close();
-    w.focus();
-    setTimeout(() => { try { w.print(); } catch {} }, 150);
+    const triggerPrint = () => {
+      if (w.__vidPrinted) return;
+      w.__vidPrinted = true;
+      try { w.focus(); w.print(); } catch {}
+    };
+    const img = w.document.querySelector(".bill-logo");
+    if (img && !img.complete) {
+      img.addEventListener("load", () => setTimeout(triggerPrint, 80));
+      img.addEventListener("error", triggerPrint);
+      setTimeout(triggerPrint, 600);
+    } else {
+      setTimeout(triggerPrint, 180);
+    }
   });
 
   // Finance entry
