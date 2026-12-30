@@ -1100,6 +1100,10 @@ document.addEventListener("DOMContentLoaded", () => {
   updateBillPreview();
 
   // Navigation
+  document.querySelector(".sidebar-brand")?.addEventListener("click", () => {
+    switchSection("dashboard");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   document.querySelectorAll("[data-section], [data-goto]").forEach((b) =>
     b.addEventListener("click", () => switchSection(b.getAttribute("data-section") || b.getAttribute("data-goto")))
   );

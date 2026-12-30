@@ -19,14 +19,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body id="top">
   <div class="site-notice" id="siteNotice" hidden></div>
 
   <!-- ================= MINIMAL STICKY HEADER ================= -->
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="VIDHIKA Home">
-        <img id="headerLogoImg" src="assets/logo.png" alt="VIDHIKA Insurance | Tour & Travel" class="brand-logo" />
+      <a href="#top" class="brand" aria-label="VIDHIKA Home — Back to top" title="Back to top">
+        <img id="headerLogoImg" src="assets/logo.png" alt="VIDHIKA Insurance | Tour & Travel" class="brand-logo" decoding="sync" fetchpriority="high" />
       </a>
       <nav aria-label="Primary navigation" class="nav-pill-wrap">
         <ul class="nav-links">
@@ -619,7 +619,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="footer-logo-badge"><img id="footerLogoImg" src="assets/logo.png" alt="VIDHIKA Logo" /></div>
+          <a href="#top" class="footer-logo-badge" aria-label="Back to top" title="Back to top"><img id="footerLogoImg" src="assets/logo.png" alt="VIDHIKA Logo" /></a>
           <p class="footer-about">Two Services, One Trusted Name — સુરક્ષિત • આરામદાયક • વિશ્વાસપાત્ર</p>
         </div>
         <div>

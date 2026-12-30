@@ -1256,6 +1256,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   const spyIds = ["services", "fleet", "tours", "insurance", "track", "contact"];
+  // Smooth scroll-to-top on Header & Footer Logo clicks (sticky header broke native #top anchor)
+  document.querySelectorAll(".brand, .footer-logo-badge").forEach((logoLink) => {
+    logoLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      navAnchors.forEach((x) => x.classList.remove("is-active"));
+      if (window.history?.replaceState && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    });
+  });
+
   window.addEventListener(
     "scroll",
     () => {
@@ -1265,9 +1277,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const sec = document.getElementById(id);
         if (sec && sec.offsetTop <= pos) current = id;
       }
-      if (current) {
-        navAnchors.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${current}`));
-      }
+      navAnchors.forEach((a) => a.classList.toggle("is-active", Boolean(current) && a.getAttribute("href") === `#${current}`));
     },
     { passive: true }
   );
