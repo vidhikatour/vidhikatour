@@ -117,6 +117,16 @@ function applySettings() {
   setText("#contactAddressText", settings.address);
   setText("#contactHoursText", settings.hours ? ` (${settings.hours})` : "");
   setText("#footerNoteText", settings.footerNote);
+  const safeMapUrl = window.VidhikaStore.sanitizeUrl(settings.mapUrl, "https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6");
+  const safeIgUrl = window.VidhikaStore.sanitizeUrl(settings.instagramUrl, "https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg==");
+  ["contactMapLink", "footerMapLink"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && safeMapUrl) el.href = safeMapUrl;
+  });
+  ["contactInstagramLink", "footerInstagramLink"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && safeIgUrl) el.href = safeIgUrl;
+  });
   const activeVeh = getSelectedVehicle();
   const activeRates = getVehicleRates(activeVeh, settings);
   setText("#heroOneWayMetric", `₹${activeRates.one}/km`);

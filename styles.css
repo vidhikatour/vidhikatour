@@ -1181,6 +1181,14 @@ button { cursor: pointer; }
   color: #6d28d9;
   box-shadow: 0 6px 16px rgba(124, 58, 237, 0.18);
 }
+.icon-box.ic-rose {
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  color: #be185d;
+  box-shadow: 0 6px 16px rgba(219, 39, 119, 0.18);
+}
+a.contact-link-row { text-decoration: none; color: inherit; }
+a.contact-link-row .contact-link-hint { display: inline-block; margin-top: 2px; font-size: 0.78rem; font-weight: 700; color: var(--gold-deep); }
+a.contact-link-row:hover .contact-link-hint { text-decoration: underline; }
 .service-card:hover .icon-box,
 .interactive-row:hover .icon-box {
   transform: translateY(-4px) scale(1.12) rotate(-5deg);

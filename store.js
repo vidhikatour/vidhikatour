@@ -35,6 +35,8 @@
       whatsappNumber: "917990776975",
       email: "info@vidhikaservices.com",
       address: "Gujarat, India (Update address in Admin)",
+      instagramUrl: "https://www.instagram.com/vidhika_tour?jplx=MWhzd3l4cmtmZDFmZg==",
+      mapUrl: "https://maps.app.goo.gl/gbgRyTEWZZVWjrAJ6",
       hours: "24/7 Booking & Enquiry",
       footerNote: "© 2026 VIDHIKA Insurance | Tour & Travel. All rights reserved.",
       noticeBar: "",
@@ -327,6 +329,8 @@
     const clean = clone(DEFAULT_DATA);
     clean.settings = Object.assign(clean.settings, parsed.settings);
     delete clean.settings.adminPin;
+    clean.settings.instagramUrl = sanitizeUrl(clean.settings.instagramUrl, DEFAULT_DATA.settings.instagramUrl);
+    clean.settings.mapUrl = sanitizeUrl(clean.settings.mapUrl, DEFAULT_DATA.settings.mapUrl);
     if (parsed.pillars && typeof parsed.pillars === "object") {
       clean.pillars = Object.assign(clean.pillars, parsed.pillars);
     }

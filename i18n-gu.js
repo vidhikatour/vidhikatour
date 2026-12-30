@@ -317,6 +317,11 @@
     "Privacy Policy": "ગોપનીયતા નીતિ (Privacy Policy)",
     "Terms & Conditions": "નિયમો અને શરતો (Terms)",
     "Terms": "નિયમો",
+    "Open in Google Maps ↗": "Google Maps માં ખોલો ↗",
+    "Follow on Instagram ↗": "Instagram પર ફોલો કરો ↗",
+    "Instagram (@vidhika_tour) ↗": "Instagram (@vidhika_tour) ↗",
+    "Google Maps Location ↗": "Google Maps લોકેશન ↗",
+    "Instagram": "Instagram",
     "© 2026 VIDHIKA Insurance | Tour & Travel. All rights reserved.": "© 2026 VIDHIKA વીમો | ટૂર & ટ્રાવેલ. સર્વ હક સુરક્ષિત.",
 
     // Mobile Bottom Bar
