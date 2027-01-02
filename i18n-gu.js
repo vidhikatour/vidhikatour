@@ -429,9 +429,6 @@
     if ((m = t.match(/^Book (.+)$/))) return `${m[1]} બુક કરો`;
     if ((m = t.match(/^(.+?) · (\d+(?:–\d+)?) Passengers$/))) return `${m[1]} · ${m[2]} મુસાફરો`;
     if ((m = t.match(/^(\d+(?:–\d+)?) Bags · (.+)$/))) return `${m[1]} બેગ · ${m[2].replace("Petrol", "પેટ્રોલ").replace("Diesel", "ડીઝલ")}`;
-    if ((m = t.match(/^Showing (.+?) estimates \(One Way ₹(\d+)\/km · Round Trip ₹(\d+)\/km, exact 2× KM\)\. Tap Book to pre-fill the calculator\.$/))) {
-      return `${m[1]} ના અંદાજિત ભાવ (વન વે ₹${m[2]}/km · રાઉન્ડ ટ્રીપ ₹${m[3]}/km, exact 2× KM). બુક કરો દબાવતા ફોર્મ ભરાઈ જશે.`;
-    }
     if ((m = t.match(/^Showing (.+?) estimates \(One Way ₹(\d+)\/km · Round Trip ₹(\d+)\/km, min (\d+) km\/day\)\. Tap Book to pre-fill the calculator\.$/))) {
       return `${m[1]} ના અંદાજિત ભાવ (વન વે ₹${m[2]}/km · રાઉન્ડ ટ્રીપ ₹${m[3]}/km, ઓછામાં ઓછા ${m[4]} km/દિવસ). બુક કરો દબાવતા ફોર્મ ભરાઈ જશે.`;
     }
@@ -439,10 +436,7 @@
       return `${m[1]} ના અંદાજિત ભાવ (વન વે ₹${m[2]}/km · રાઉન્ડ ટ્રીપ ₹${m[3]}/km). બુક કરો દબાવતા ફોર્મ ભરાઈ જશે.`;
     }
     if (t === "One-Way Distance (km)") return "વન-વે અંતર (km)";
-    if (t === "Round Trip (Est.)") return "રાઉન્ડ ટ્રીપ (અંદાજિત)";
     if (t === "Round Trip (min 300 km)") return "રાઉન્ડ ટ્રીપ (ઓછામાં ઓછા 300 km)";
-    if (t === "Enter distance (km) to calculate fare.") return "ભાડું જાણવા માટે અંતર (km) નાખો.";
-    if (t === "Please enter valid distance (1–4000 km).") return "કૃપા કરીને સાચું અંતર નાખો (1–4000 km).";
     if ((m = t.match(/^Showing (.+?) estimates \(Round Trip ₹(\d+)\/km · \+₹(\d+)\/km over base\)\. Customize stops anytime\.$/))) {
       return `${m[1]} ના અંદાજિત ભાવ (રાઉન્ડ ટ્રીપ ₹${m[2]}/km · +₹${m[3]}/km). સ્ટોપ ગમે ત્યારે બદલી શકો છો.`;
     }
@@ -471,7 +465,7 @@
     if ((m = t.match(/^🧑‍✈️\s*Driver:\s*(.+)$/))) return `🧑‍✈️ ડ્રાઇવર: ${m[1]}`;
     if ((m = t.match(/^Driver: (.+)$/))) return `ડ્રાઇવર: ${m[1]}`;
     if ((m = t.match(/^Local package · toll, parking & waiting extra\.$/))) return `લોકલ પેકેજ · ટોલ, પાર્કિંગ અને વેઇટિંગ અલગથી.`;
-    if (/(toll & parking extra|toll, parking|driver allowance extra|allowance\/toll extra|billing km|min \d+ km|max \d+ km|incl\. night|Promo\s+\S+:)/i.test(t)) {
+    if (/(toll & parking extra|toll, parking|driver allowance extra|billing km|min \d+ km|incl\. night|Promo\s+\S+:)/i.test(t)) {
       return t
         .replace(/One Way:/g, "વન વે:")
         .replace(/Round Trip:/g, "રાઉન્ડ ટ્રીપ:")
@@ -481,7 +475,6 @@
         .replace(/Airport Pickup:/g, "એરપોર્ટ પિકઅપ:")
         .replace(/Local package/g, "લોકલ પેકેજ")
         .replace(/\(incl\. night \+₹([\d,]+)\)/gi, "(નાઇટ +₹$1 સાથે)")
-        .replace(/\(max (\d+) km\)/gi, "(વધુમાં વધુ $1 km)")
         .replace(/for (\d+)d\b/gi, "$1 દિવસ માટે")
         .replace(/Promo\s+(\S+):\s*-₹([\d,]+)\./g, "પ્રોમો $1: -₹$2.")
         .replace(/allowance\/toll extra\./gi, "ભથ્થું અને ટોલ અલગથી.")
