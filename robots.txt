@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /admin.css
+Disallow: /firestore.rules
 
 Sitemap: https://vidhikatour.pages.dev/sitemap.xml

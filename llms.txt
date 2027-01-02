@@ -1,0 +1,10 @@
+# VIDHIKA — Motor Insurance & Tour & Travel
+
+> Official website for VIDHIKA (Motor Insurance | Tour & Travel), Ahmedabad, Gujarat, India. Two Services, One Trusted Name.
+
+## Public Pages
+- [Home](https://vidhikatour.pages.dev/): Official website for Motor Insurance and Tour & Travel services.
+- [XML Sitemap](https://vidhikatour.pages.dev/sitemap.xml): Search engine sitemap for public pages.
+
+## Notes
+- Administrative pages (`/admin.html`) require authenticated access and are disallowed from indexing.
