@@ -678,10 +678,9 @@ function renderRoutesTable(opts = {}) {
   const vName = activeVeh ? activeVeh.shortLabel || activeVeh.name : "Swift Dzire";
   const rOne = rates.one;
   const rRound = rates.round;
-  const minKmPerDay = Number(settings.minKmPerDay ?? 300);
   const sub = document.getElementById("routesSubtitle");
   if (sub) {
-    sub.textContent = `Showing ${vName} estimates (One Way ₹${rOne}/km · Round Trip ₹${rRound}/km, min ${minKmPerDay} km/day). Tap Book to pre-fill the calculator.`;
+    sub.textContent = `Showing ${vName} estimates (One Way ₹${rOne}/km · Round Trip ₹${rRound}/km, exact 2× KM). Tap Book to pre-fill the calculator.`;
   }
   const tbody = document.getElementById("routesTableBody");
   if (!tbody) return;
@@ -690,14 +689,13 @@ function renderRoutesTable(opts = {}) {
   tbody.innerHTML = routes
     .map((r) => {
       const km = Number(r.km);
-      const roundBilledKm = Math.max(minKmPerDay, km * 2);
-      const minApplied = km * 2 < minKmPerDay;
+      const roundBilledKm = km * 2;
       return `
       <tr>
         <td><strong>${esc(r.label || `${r.from} ↔ ${r.to}`)}</strong></td>
         <td>${km} km</td>
         <td${popCls}>₹${(km * rOne).toLocaleString("en-IN")}</td>
-        <td${popCls}>₹${(roundBilledKm * rRound).toLocaleString("en-IN")} <small style="display:block;font-size:0.72rem;color:var(--muted);">${roundBilledKm} km${minApplied ? " min" : " (2×" + km + ")"}</small></td>
+        <td${popCls}>₹${(roundBilledKm * rRound).toLocaleString("en-IN")} <small style="display:block;font-size:0.72rem;color:var(--muted);">${roundBilledKm} km (2×${km})</small></td>
         <td><button type="button" class="btn btn-gold btn-sm route-book-btn" data-from="${esc(r.from)}" data-to="${esc(r.to)}" data-km="${km}">Book →</button></td>
       </tr>`;
     })
@@ -870,7 +868,7 @@ function toggleTripModeFields() {
   const daysGrp = document.getElementById("daysGroup");
   const kmGrp = document.getElementById("kmGroup");
   const kmLbl = document.getElementById("kmLabel");
-  if (daysGrp) daysGrp.style.display = mode === "multiday" || mode === "round" ? "flex" : "none";
+  if (daysGrp) daysGrp.style.display = mode === "multiday" ? "flex" : "none";
   if (kmGrp) kmGrp.style.display = mode === "multiday" ? "none" : "flex";
   if (kmLbl) kmLbl.textContent = mode === "round" ? "One-Way Distance (km)" : "Distance (km)";
 }
@@ -914,35 +912,54 @@ function updateFare() {
   const rDrop = baseDrop + nightAdd;
   const rPick = basePick + nightAdd;
 
-  const rawKmInput = Number(document.getElementById("estKm").value);
-  const rawKm = Number.isFinite(rawKmInput) && rawKmInput > 0 ? Math.max(5, Math.min(4000, rawKmInput)) : 100;
-  const daysInput = Number(document.getElementById("tourDays").value);
+  const kmEl = document.getElementById("estKm");
+  const kmRawStr = kmEl ? String(kmEl.value || "").trim() : "";
+  const rawKmInput = kmRawStr === "" ? NaN : Number(kmRawStr);
+  const hasValidKm = Number.isFinite(rawKmInput) && rawKmInput > 0;
+  const kmClampedMax = hasValidKm && rawKmInput > 4000;
+  const rawKm = hasValidKm ? Math.round(Math.min(4000, rawKmInput) * 100) / 100 : 0;
+  const daysInput = Number(document.getElementById("tourDays")?.value);
   const days = Number.isFinite(daysInput) && daysInput >= 1 ? Math.min(20, Math.round(daysInput)) : 1;
   const minKmPerDay = Number(settings.minKmPerDay ?? 300);
+
+  if (mode !== "multiday" && !hasValidKm) {
+    estEl.textContent = "₹0";
+    estEl.setAttribute("data-amount", "0");
+    if (bdEl) {
+      const promptMsg = "Enter distance (km) to calculate fare.";
+      bdEl.textContent = window.VidhikaI18n ? window.VidhikaI18n.tr(promptMsg, currentLang) : promptMsg;
+    }
+    if (tripSel && window.VidhikaI18n && currentLang === "gu") {
+      Array.from(tripSel.options).forEach((o) => {
+        o.textContent = window.VidhikaI18n.tr(o.textContent, "gu");
+      });
+    }
+    return;
+  }
+
+  const maxNote = kmClampedMax ? " (max 4000 km)" : "";
+  const nightNote = isNight ? ` (incl. night +₹${nightAdd})` : "";
 
   let base = 0;
   let note = "";
 
   if (mode === "airport_drop") {
     base = rawKm * rDrop;
-    note = `Airport Drop: ${rawKm} km × ₹${rDrop}/km${isNight ? " (incl. night +₹" + nightAdd + ")" : ""} · toll & parking extra.`;
+    note = `Airport Drop: ${rawKm} km${maxNote} × ₹${rDrop}/km${nightNote} · toll & parking extra.`;
   } else if (mode === "airport_pickup") {
     base = rawKm * rPick;
-    note = `Airport Pickup: ${rawKm} km × ₹${rPick}/km${isNight ? " (incl. night +₹" + nightAdd + ")" : ""} · toll & parking extra.`;
+    note = `Airport Pickup: ${rawKm} km${maxNote} × ₹${rPick}/km${nightNote} · toll & parking extra.`;
   } else if (mode === "round") {
-    const returnKm = rawKm * 2;
-    const minTotal = days * minKmPerDay;
-    const billedKm = Math.max(minTotal, returnKm);
-    base = billedKm * rRound;
-    const minNote = returnKm < minTotal ? ` (min ${minTotal} km for ${days}d)` : "";
-    note = `Round Trip: ${rawKm}×2 = ${returnKm} km${minNote} → ${billedKm} km × ₹${rRound}/km${isNight ? " (incl. night +₹" + nightAdd + ")" : ""} · allowance/toll extra.`;
+    const returnKm = Math.round(rawKm * 2 * 100) / 100;
+    base = returnKm * rRound;
+    note = `Round Trip: ${rawKm}×2 = ${returnKm} km${maxNote} × ₹${rRound}/km${nightNote} · allowance/toll extra.`;
   } else if (mode === "multiday") {
     const billedKm = days * minKmPerDay;
     base = billedKm * rRound;
-    note = `Multi-Day: ${days}d × ${minKmPerDay} km/d = ${billedKm} km × ₹${rRound}/km${isNight ? " (incl. night +₹" + nightAdd + ")" : ""} · allowance/toll extra.`;
+    note = `Multi-Day: ${days}d × ${minKmPerDay} km/d = ${billedKm} km × ₹${rRound}/km${nightNote} · allowance/toll extra.`;
   } else {
     base = rawKm * rOne;
-    note = `One Way: ${rawKm} km × ₹${rOne}/km${isNight ? " (incl. night +₹" + nightAdd + ")" : ""} · toll & parking extra.`;
+    note = `One Way: ${rawKm} km${maxNote} × ₹${rOne}/km${nightNote} · toll & parking extra.`;
   }
 
   let discount = 0;
@@ -1093,10 +1110,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const msg = document.getElementById("promoMsg");
     if (!e.target.value.trim()) {
       appliedPromo = null;
-      if (msg) { msg.textContent = ""; msg.className = "promo-msg"; }
+      if (msg) {
+        msg.textContent = "";
+        msg.removeAttribute("data-en-msg");
+        msg.className = "promo-msg";
+      }
       updateFare();
     } else if (msg && msg.classList.contains("err")) {
       msg.textContent = "";
+      msg.removeAttribute("data-en-msg");
       msg.className = "promo-msg";
     }
   });
@@ -1105,7 +1127,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const msg = document.getElementById("promoMsg");
     if (!code) {
       appliedPromo = null;
-      msg.textContent = "";
+      if (msg) {
+        msg.textContent = "";
+        msg.removeAttribute("data-en-msg");
+        msg.className = "promo-msg";
+      }
       updateFare();
       return;
     }
@@ -1128,6 +1154,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("taxiForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    const tripMode = document.getElementById("tripType").value;
+    const kmEl = document.getElementById("estKm");
+    const kmVal = kmEl ? Number(String(kmEl.value || "").trim()) : NaN;
+    if (tripMode !== "multiday" && (!Number.isFinite(kmVal) || kmVal <= 0 || kmVal > 4000)) {
+      const errTxt = "Please enter valid distance (1–4000 km).";
+      showUiToast(window.VidhikaI18n ? window.VidhikaI18n.tr(errTxt, currentLang) : errTxt);
+      kmEl?.focus();
+      return;
+    }
     const trip = document.getElementById("tripType").selectedOptions[0].text;
     const cab = document.getElementById("cabType").selectedOptions[0].text;
     const from = document.getElementById("pickupCity").value.trim();
