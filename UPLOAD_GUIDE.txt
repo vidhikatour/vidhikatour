@@ -1,0 +1,27 @@
+VIDHIKA — ALL SEO UPDATES UPLOAD GUIDE (https://vidhikatour.pages.dev/)
+=======================================================================
+
+Files to upload to the ROOT folder of https://github.com/vidhikatour/vidhikatour (main branch):
+  1. ahmedabad-airport-taxi.html
+  2. ahmedabad-to-surat-taxi.html
+  3. ahmedabad-to-vadodara-taxi.html
+  4. sitemap.xml   (replaces old sitemap.xml — now has 6 public URLs)
+  5. robots.txt    (keeps admin.html, admin.js, admin.css, firestore.rules disallowed)
+  6. llms.txt      (updated with all 3 route pages + official rates)
+
+DO NOT upload:
+  - Do NOT upload the .zip file itself into GitHub (unzip first!)
+  - Do NOT upload UPLOAD_GUIDE.txt or INDEX_HTML_UPDATES.txt (they are just instructions for you)
+  - Do NOT delete googlec9f2fc3fb9fdcf2b.html or _headers
+
+After uploading (wait ~1-2 min for Cloudflare auto-deploy):
+  1. Test these URLs in Chrome:
+     - https://vidhikatour.pages.dev/ahmedabad-airport-taxi.html
+     - https://vidhikatour.pages.dev/ahmedabad-to-surat-taxi.html
+     - https://vidhikatour.pages.dev/ahmedabad-to-vadodara-taxi.html
+     - https://vidhikatour.pages.dev/sitemap.xml
+     - https://vidhikatour.pages.dev/llms.txt
+  2. Apply the 3 small edits from INDEX_HTML_UPDATES.txt into index.html.
+  3. In Bing Webmaster Tools -> Sitemaps -> Resubmit sitemap.xml (will show 6 URLs).
+  4. In Bing Webmaster Tools -> URL Submission -> submit the 3 new route URLs.
+  5. Tomorrow in Google Search Console -> Request Indexing & re-check sitemap.xml.

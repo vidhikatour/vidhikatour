@@ -3,8 +3,18 @@
 > Official website for VIDHIKA (Motor Insurance | Tour & Travel), Ahmedabad, Gujarat, India. Two Services, One Trusted Name.
 
 ## Public Pages
-- [Home](https://vidhikatour.pages.dev/): Official website for Motor Insurance and Tour & Travel services.
-- [XML Sitemap](https://vidhikatour.pages.dev/sitemap.xml): Search engine sitemap for public pages.
+- [Home](https://vidhikatour.pages.dev/): Motor Insurance advisory (Car, Bike & Commercial Taxi) and 24/7 AC Taxi Service across Gujarat.
+- [Ahmedabad Airport Taxi](https://vidhikatour.pages.dev/ahmedabad-airport-taxi.html): 24/7 SVP Airport Drop (Rs 35/km) & Pickup (Rs 45/km), Ertiga +Rs 2/km.
+- [Ahmedabad to Surat Taxi](https://vidhikatour.pages.dev/ahmedabad-to-surat-taxi.html): One Way Rs 20/km (Dzire), Rs 22/km (Ertiga), Round Trip Rs 18/km (min 300 km).
+- [Ahmedabad to Vadodara Taxi](https://vidhikatour.pages.dev/ahmedabad-to-vadodara-taxi.html): Expressway AC Cab between Ahmedabad and Vadodara (~112 km).
+- [XML Sitemap](https://vidhikatour.pages.dev/sitemap.xml): Search engine sitemap for all public pages.
+
+## Official Taxi Rates
+- One Way: ₹20/km (Swift Dzire AC) | ₹22/km (Ertiga MPV)
+- Round Trip: ₹18/km (Swift Dzire AC, min 300 km) | ₹20/km (Ertiga MPV)
+- Airport Drop: ₹35/km (Dzire) | ₹37/km (Ertiga)
+- Airport Pickup: ₹45/km (Dzire) | ₹47/km (Ertiga)
+- Night Charge: applicable rate + ₹2/km extra (toll, parking, waiting & driver allowance extra).
 
 ## Notes
-- Administrative pages (`/admin.html`) require authenticated access and are disallowed from indexing.
+- Administrative pages (`/admin.html`) and internal rule files (`/firestore.rules`) are disallowed from indexing in `robots.txt`.

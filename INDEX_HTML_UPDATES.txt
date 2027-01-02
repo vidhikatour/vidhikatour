@@ -1,0 +1,17 @@
+3 TINY SAFE EDITS FOR YOUR EXISTING index.html (vidhikatour/vidhikatour)
+=========================================================================
+(Open index.html on GitHub -> Edit pencil icon -> make these 3 small edits -> Commit changes)
+
+1) Inside <head>, right below <meta property="og:image:alt" ... />, add:
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:locale:alternate" content="gu_IN" />
+
+2) Inside <footer> under <h4>Tour &amp; Travel</h4> <ul>, add (AFTER uploading the 3 route HTML files!):
+  <li><a href="ahmedabad-airport-taxi.html">Ahmedabad Airport Taxi</a></li>
+  <li><a href="ahmedabad-to-surat-taxi.html">Ahmedabad to Surat Taxi</a></li>
+  <li><a href="ahmedabad-to-vadodara-taxi.html">Ahmedabad to Vadodara Taxi</a></li>
+
+3) At the bottom of <footer>, change:
+  © 2026 VIDHIKA Insurance | Tour &amp; Travel. All rights reserved.
+  to:
+  © 2027 VIDHIKA Insurance | Tour &amp; Travel. All rights reserved.
