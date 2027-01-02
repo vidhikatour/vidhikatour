@@ -1,0 +1,16 @@
+PASTE THESE LINKS INSIDE index.html FOOTER (AFTER uploading the 5 HTML files):
+---------------------------------------------------------------------------
+Under <h4>Insurance</h4> <ul>:
+  <li><a href="motor-insurance-ahmedabad.html">Motor Insurance Ahmedabad</a></li>
+
+Under <h4>Tour &amp; Travel</h4> <ul>:
+  <li><a href="ahmedabad-airport-taxi.html">Ahmedabad Airport Taxi</a></li>
+  <li><a href="ahmedabad-to-surat-taxi.html">Ahmedabad to Surat Taxi</a></li>
+  <li><a href="ahmedabad-to-vadodara-taxi.html">Ahmedabad to Vadodara Taxi</a></li>
+  <li><a href="ahmedabad-to-somnath-dwarka-tour.html">Somnath Dwarka Tour Cab</a></li>
+  <li><a href="ahmedabad-to-ambaji-taxi.html">Ahmedabad to Ambaji Taxi</a></li>
+  <li><a href="ahmedabad-to-statue-of-unity-taxi.html">Statue of Unity Taxi</a></li>
+  <li><a href="ahmedabad-to-salangpur-taxi.html">Ahmedabad to Salangpur Taxi</a></li>
+
+Upload ONLY the 5 .html files + sitemap.xml + llms.txt to root of github.com/vidhikatour/vidhikatour!
+(Do NOT upload INDEX_FOOTER_LINKS.txt or the .zip file itself.)

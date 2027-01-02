@@ -3,11 +3,16 @@
 > Official website for VIDHIKA (Motor Insurance | Tour & Travel), Ahmedabad, Gujarat, India. Two Services, One Trusted Name.
 
 ## Public Pages
-- [Home](https://vidhikatour.pages.dev/): Motor Insurance advisory (Car, Bike & Commercial Taxi) and 24/7 AC Taxi Service across Gujarat.
-- [Ahmedabad Airport Taxi](https://vidhikatour.pages.dev/ahmedabad-airport-taxi.html): 24/7 SVP Airport Drop (Rs 35/km) & Pickup (Rs 45/km), Ertiga +Rs 2/km.
-- [Ahmedabad to Surat Taxi](https://vidhikatour.pages.dev/ahmedabad-to-surat-taxi.html): One Way Rs 20/km (Dzire), Rs 22/km (Ertiga), Round Trip Rs 18/km (min 300 km).
-- [Ahmedabad to Vadodara Taxi](https://vidhikatour.pages.dev/ahmedabad-to-vadodara-taxi.html): Expressway AC Cab between Ahmedabad and Vadodara (~112 km).
-- [XML Sitemap](https://vidhikatour.pages.dev/sitemap.xml): Search engine sitemap for all public pages.
+- [Home](https://vidhikatour.pages.dev/): Motor Insurance advisory and 24/7 AC Taxi Service across Gujarat.
+- [Motor Insurance Ahmedabad](https://vidhikatour.pages.dev/motor-insurance-ahmedabad.html): Car, Bike & Commercial Taxi insurance, renewals & claim assistance.
+- [Ahmedabad Airport Taxi](https://vidhikatour.pages.dev/ahmedabad-airport-taxi.html): 24/7 SVP Airport Drop (₹35/km) & Pickup (₹45/km), Ertiga +₹2/km.
+- [Ahmedabad to Surat Taxi](https://vidhikatour.pages.dev/ahmedabad-to-surat-taxi.html): One Way ₹20/km (Dzire), ₹22/km (Ertiga), Round Trip ₹18/km.
+- [Ahmedabad to Vadodara Taxi](https://vidhikatour.pages.dev/ahmedabad-to-vadodara-taxi.html): NE-1 Expressway AC cab (~112 km).
+- [Somnath & Dwarka Tour Cab](https://vidhikatour.pages.dev/ahmedabad-to-somnath-dwarka-tour.html): 3–4 day family pilgrimage AC taxi.
+- [Ahmedabad to Ambaji Taxi](https://vidhikatour.pages.dev/ahmedabad-to-ambaji-taxi.html): Same-day return & one-way AC taxi (~180 km).
+- [Ahmedabad to Statue of Unity Taxi](https://vidhikatour.pages.dev/ahmedabad-to-statue-of-unity-taxi.html): Ekta Nagar weekend family AC cab (~200 km).
+- [Ahmedabad to Salangpur Taxi](https://vidhikatour.pages.dev/ahmedabad-to-salangpur-taxi.html): Hanumanji darshan same-day AC cab (~155 km).
+- [XML Sitemap](https://vidhikatour.pages.dev/sitemap.xml): Search engine sitemap (11 public URLs).
 
 ## Official Taxi Rates
 - One Way: ₹20/km (Swift Dzire AC) | ₹22/km (Ertiga MPV)
@@ -17,4 +22,4 @@
 - Night Charge: applicable rate + ₹2/km extra (toll, parking, waiting & driver allowance extra).
 
 ## Notes
-- Administrative pages (`/admin.html`) and internal rule files (`/firestore.rules`) are disallowed from indexing in `robots.txt`.
+- Administrative pages (`/admin.html`) and internal rule files (`/firestore.rules`) are disallowed in `robots.txt`.
